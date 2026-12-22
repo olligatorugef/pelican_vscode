@@ -19,8 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - name: Free disk space
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Free disk space and add swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo swapoff -a || true
+          sudo fallocate -l 12G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 && sudo swapon /swapfile2
+          free -h
 
       - uses: actions/checkout@v4
         with:
@@ -49,15 +53,13 @@ jobs:
       - name: Build
         working-directory: vscode
         env:
-          NODE_OPTIONS: --max-old-space-size=12288
-        run: |
-          node build/npm/electronTypes.ts || true
-          pnpm run gulp core-ci
-          pnpm run gulp vscode-web-min-ci
+          NODE_OPTIONS: --max-old-space-size=10240
+        run: pnpm run gulp vscode-web-min
 
       - name: Package
         run: |
-          test -f vscode-web/out/vs/workbench/workbench.web.main.js || test -d vscode-web/out
+          test -f vscode-web/out/vs/workbench/workbench.web.main.internal.js
+          cat vscode-web/product.json | head -c 2000
           tar -czf vscode-web-${{ inputs.version }}.tar.gz vscode-web
           ls -la vscode-web vscode-web-${{ inputs.version }}.tar.gz
 
