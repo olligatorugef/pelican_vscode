@@ -1,0 +1,8 @@
+vendor/
+node_modules/
+*.zip
+*.vsix
+.DS_Store
+.idea/
+.vscode/
+extension/dist/
