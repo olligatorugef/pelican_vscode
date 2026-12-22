@@ -10,6 +10,7 @@ use App\Models\Server;
 use App\Traits\EnvironmentWriterTrait;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Support\Enums\Width;
 use Filament\Contracts\Plugin;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
@@ -64,6 +65,7 @@ class VsCodePlugin implements HasPluginSettings, Plugin
         ])
             ->label('VS Code')
             ->icon('tabler-brand-vscode')
+            ->dropdownWidth(Width::Small)
             ->button()
             ->color('gray')
             ->visible($canRead));
