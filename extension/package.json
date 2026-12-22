@@ -1,0 +1,160 @@
+{
+  "name": "pelican-remote",
+  "displayName": "Pelican Panel",
+  "description": "Edit the files of your Pelican game servers in VS Code, with the server console and power controls built in.",
+  "version": "1.0.0",
+  "publisher": "xolli",
+  "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/olligatorugef/pelican_vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/olligatorugef/pelican_vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "pelican",
+    "pterodactyl",
+    "game server",
+    "minecraft",
+    "remote",
+    "sftp"
+  ],
+  "main": "./extension.js",
+  "browser": "./extension.js",
+  "activationEvents": [
+    "onFileSystem:pelican",
+    "onUri",
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "pelican.console",
+        "title": "Open server console",
+        "category": "Pelican",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "pelican.power",
+        "title": "Start, stop or restart the server",
+        "category": "Pelican",
+        "icon": "$(debug-start)"
+      },
+      {
+        "command": "pelican.findFile",
+        "title": "Find a file by name",
+        "category": "Pelican",
+        "icon": "$(search)"
+      },
+      {
+        "command": "pelican.refresh",
+        "title": "Refresh files",
+        "category": "Pelican",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "pelican.openInPanel",
+        "title": "Open this server in the panel",
+        "category": "Pelican",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "pelican.signOut",
+        "title": "Forget this server's access",
+        "category": "Pelican"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "pelican.console",
+          "when": "view == workbench.explorer.fileView && pelican.connected",
+          "group": "navigation@10"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "pelican.console",
+          "when": "pelican.connected"
+        },
+        {
+          "command": "pelican.power",
+          "when": "pelican.connected"
+        },
+        {
+          "command": "pelican.findFile",
+          "when": "pelican.connected"
+        },
+        {
+          "command": "pelican.refresh",
+          "when": "pelican.connected"
+        },
+        {
+          "command": "pelican.openInPanel",
+          "when": "pelican.connected"
+        },
+        {
+          "command": "pelican.signOut",
+          "when": "pelican.connected"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "pelican.findFile",
+        "key": "ctrl+p",
+        "mac": "cmd+p",
+        "when": "pelican.connected && !inQuickOpen"
+      },
+      {
+        "command": "pelican.findFile",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p",
+        "when": "pelican.connected"
+      },
+      {
+        "command": "pelican.console",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "pelican.connected"
+      }
+    ],
+    "configuration": {
+      "title": "Pelican Panel",
+      "properties": {
+        "pelican.openConsoleOnStart": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the server console when a Pelican server is opened."
+        },
+        "pelican.consolePollSeconds": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 30,
+          "description": "How often the console is refreshed, in seconds."
+        },
+        "pelican.webTokens": {
+          "type": "object",
+          "default": {},
+          "scope": "application",
+          "markdownDescription": "Set by the panel when VS Code runs in the browser. Do not edit."
+        }
+      }
+    }
+  }
+}

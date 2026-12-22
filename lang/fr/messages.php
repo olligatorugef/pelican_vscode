@@ -1,0 +1,48 @@
+<?php
+
+return [
+    'actions' => [
+        'web' => 'Ouvrir VS Code dans le navigateur',
+        'desktop' => 'Ouvrir dans VS Code sur mon ordinateur',
+        'revoke' => 'Révoquer les accès VS Code',
+        'revoke_confirm' => 'Toutes les fenêtres VS Code (navigateur et ordinateurs) que vous avez ouvertes sur ce serveur perdront l\'accès. Vous pourrez les rouvrir à tout moment.',
+        'revoked' => 'Accès VS Code révoqués',
+        'revoked_count' => '{0} Aucun accès à révoquer.|{1} 1 accès révoqué.|[2,*] :count accès révoqués.',
+    ],
+    'web' => [
+        'not_installed' => 'VS Code pour le Web n\'est pas encore installé. Un administrateur doit l\'installer dans les paramètres du plugin ou avec « php artisan vscode:install-web ».',
+        'back' => 'Retour au panel',
+        'indicator' => 'Fichiers de ce serveur, modifiés via le panel',
+        'no_permission' => 'Vous n\'avez pas le droit de voir les fichiers de ce serveur.',
+    ],
+    'desktop' => [
+        'title' => 'Ouvrir dans VS Code',
+        'intro' => 'Votre navigateur va demander d\'ouvrir VS Code. Le serveur s\'ouvre comme un dossier : modifiez les fichiers, utilisez la console et démarrez ou arrêtez le serveur depuis VS Code.',
+        'open' => 'Ouvrir VS Code',
+        'first_time' => 'Première fois ?',
+        'step_install' => 'Installez l\'extension <a href=":marketplace">Pelican Panel</a> dans VS Code (ou téléchargez le <a href=":vsix">fichier .vsix</a> et glissez-le dans la vue Extensions).',
+        'step_open' => 'Revenez sur cette page et cliquez sur « Ouvrir VS Code ».',
+        'step_allow' => 'Autorisez le navigateur à ouvrir VS Code, puis autorisez VS Code à ouvrir le lien.',
+        'note' => 'Ce lien donne à VS Code l\'accès à ce serveur uniquement, avec vos permissions, pendant :days jours. Révoquez-le à tout moment depuis le menu VS Code de la page Fichiers.',
+    ],
+    'settings' => [
+        'web_installed' => 'VS Code pour le Web est installé : version',
+        'web_missing' => 'VS Code pour le Web n\'est pas encore installé : activez « Installer VS Code pour le Web » ci-dessous et enregistrez (environ 65 Mo à télécharger).',
+        'web_enabled' => 'VS Code dans le navigateur',
+        'web_enabled_help' => 'Ajoute « Ouvrir VS Code dans le navigateur » à la page Fichiers. VS Code est servi par le panel.',
+        'desktop_enabled' => 'VS Code sur l\'ordinateur',
+        'desktop_enabled_help' => 'Ajoute « Ouvrir dans VS Code sur mon ordinateur ». Les utilisateurs ont besoin de l\'extension gratuite « Pelican Panel ».',
+        'open_vsx' => 'Magasin d\'extensions (Open VSX)',
+        'open_vsx_help' => 'Permet d\'installer des thèmes et des extensions de langage depuis open-vsx.org dans la version navigateur.',
+        'install_web' => 'Installer ou mettre à jour VS Code pour le Web',
+        'install_web_help' => 'Télécharge VS Code pour le Web depuis les releases GitHub du plugin à l\'enregistrement.',
+        'web_hours' => 'Durée d\'un accès navigateur',
+        'desktop_days' => 'Durée d\'un accès ordinateur',
+        'max_size' => 'Plus gros fichier ouvrable dans VS Code',
+        'hours' => 'heures',
+        'days' => 'jours',
+        'saved' => 'Paramètres enregistrés',
+        'install_done' => 'VS Code pour le Web est installé',
+        'install_failed' => 'VS Code pour le Web n\'a pas pu être installé',
+    ],
+];

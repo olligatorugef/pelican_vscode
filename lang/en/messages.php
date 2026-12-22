@@ -1,0 +1,48 @@
+<?php
+
+return [
+    'actions' => [
+        'web' => 'Open VS Code in the browser',
+        'desktop' => 'Open in VS Code on my computer',
+        'revoke' => 'Revoke VS Code access',
+        'revoke_confirm' => 'Every VS Code window (browser and computers) you opened on this server will lose access. You can open it again at any time.',
+        'revoked' => 'VS Code access revoked',
+        'revoked_count' => '{0} There was no access to revoke.|{1} 1 access revoked.|[2,*] :count accesses revoked.',
+    ],
+    'web' => [
+        'not_installed' => 'VS Code for the Web is not installed yet. An administrator must install it in the plugin settings or with "php artisan vscode:install-web".',
+        'back' => 'Back to the panel',
+        'indicator' => 'Files of this server, edited through the panel',
+        'no_permission' => 'You are not allowed to see the files of this server.',
+    ],
+    'desktop' => [
+        'title' => 'Open in VS Code',
+        'intro' => 'Your browser will ask to open VS Code. The server opens as a folder: edit files, use the console and start or stop the server from VS Code.',
+        'open' => 'Open VS Code',
+        'first_time' => 'First time?',
+        'step_install' => 'Install the <a href=":marketplace">Pelican Panel</a> extension in VS Code (or download the <a href=":vsix">.vsix file</a> and drag it into the Extensions view).',
+        'step_open' => 'Come back to this page and click "Open VS Code".',
+        'step_allow' => 'Allow the browser to open VS Code, then allow VS Code to open the link.',
+        'note' => 'This link gives VS Code access to this server only, with your permissions, for :days days. Revoke it at any time from the VS Code menu of the Files page.',
+    ],
+    'settings' => [
+        'web_installed' => 'VS Code for the Web is installed: version',
+        'web_missing' => 'VS Code for the Web is not installed yet: turn on "Install VS Code for the Web" below and save (it downloads about 65 MB).',
+        'web_enabled' => 'VS Code in the browser',
+        'web_enabled_help' => 'Adds "Open VS Code in the browser" to the Files page. VS Code is served by the panel.',
+        'desktop_enabled' => 'VS Code on the computer',
+        'desktop_enabled_help' => 'Adds "Open in VS Code on my computer". Users need the free "Pelican Panel" extension.',
+        'open_vsx' => 'Extension marketplace (Open VSX)',
+        'open_vsx_help' => 'Lets users install themes and language extensions from open-vsx.org in the browser version.',
+        'install_web' => 'Install or update VS Code for the Web',
+        'install_web_help' => 'Downloads VS Code for the Web from the plugin\'s GitHub releases when you save.',
+        'web_hours' => 'Browser access lifetime',
+        'desktop_days' => 'Computer access lifetime',
+        'max_size' => 'Largest file VS Code can open',
+        'hours' => 'hours',
+        'days' => 'days',
+        'saved' => 'Settings saved',
+        'install_done' => 'VS Code for the Web is installed',
+        'install_failed' => 'VS Code for the Web could not be installed',
+    ],
+];
