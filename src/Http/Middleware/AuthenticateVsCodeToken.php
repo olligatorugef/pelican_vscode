@@ -38,6 +38,11 @@ class AuthenticateVsCodeToken
             return response()->json(['message' => 'You no longer have access to this server.'], 403);
         }
 
+        // Like the panel: a suspended server is closed to everyone but admins.
+        if ($server->isSuspended() && !$user->can('update', $server)) {
+            return response()->json(['message' => 'This server is suspended.'], 403);
+        }
+
         if ($token->last_used_at === null || $token->last_used_at->lt(now()->subMinute())) {
             $token->forceFill(['last_used_at' => now(), 'last_used_ip' => $request->ip()])->saveQuietly();
         }

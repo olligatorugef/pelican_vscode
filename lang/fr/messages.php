@@ -23,6 +23,8 @@ return [
         'step_install' => 'Installez l\'extension <a href=":marketplace">Pelican Panel</a> dans VS Code (ou téléchargez le <a href=":vsix">fichier .vsix</a> et glissez-le dans la vue Extensions).',
         'step_open' => 'Revenez sur cette page et cliquez sur « Ouvrir VS Code ».',
         'step_allow' => 'Autorisez le navigateur à ouvrir VS Code, puis autorisez VS Code à ouvrir le lien.',
+        'ssh' => 'Ou ouvrez un shell dans le serveur avec n\'importe quel client SSH, avec votre mot de passe du panel ou une clé SSH de votre compte :',
+        'copy' => 'Copier',
         'note' => 'Ce lien donne à VS Code l\'accès à ce serveur uniquement, avec vos permissions, pendant :days jours. Révoquez-le à tout moment depuis le menu VS Code de la page Fichiers.',
     ],
     'settings' => [
@@ -34,6 +36,9 @@ return [
         'desktop_enabled_help' => 'Ajoute « Ouvrir dans VS Code sur mon ordinateur ». Les utilisateurs ont besoin de l\'extension gratuite « Pelican Panel ».',
         'open_vsx' => 'Magasin d\'extensions (Open VSX)',
         'open_vsx_help' => 'Permet d\'installer des thèmes et des extensions de langage depuis open-vsx.org dans la version navigateur.',
+        'ssh_enabled' => 'Shell (SSH et terminal VS Code)',
+        'ssh_enabled_help' => 'Un shell dans le conteneur du serveur, pour les utilisateurs qui ont les permissions console et SFTP. Installez d\'abord l\'agent sur chaque nœud Wings (voir le README).',
+        'ssh_port' => 'Port de l\'agent SSH',
         'install_web' => 'Installer ou mettre à jour VS Code pour le Web',
         'install_web_help' => 'Télécharge VS Code pour le Web depuis les releases GitHub du plugin à l\'enregistrement.',
         'web_hours' => 'Durée d\'un accès navigateur',

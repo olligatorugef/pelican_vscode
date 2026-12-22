@@ -2,7 +2,7 @@
 
 <h1 align="center">VS Code for Pelican Panel</h1>
 
-<p align="center">Edit your game server files in <b>VS Code</b>, in the browser or on your own computer.<br>The server console and power controls are built in, and every subuser permission is respected.</p>
+<p align="center">Edit your game server files in <b>VS Code</b>, in the browser or on your own computer.<br>Console, power controls and an <b>SSH shell</b> built in. Every subuser permission is respected.</p>
 
 <p align="center"><a href="README.fr.md">Français</a> · <a href="https://github.com/olligatorugef/pelican_vscode/releases">Releases</a> · MIT</p>
 
@@ -24,6 +24,9 @@ In both VS Codes:
 - **Console**: live server console in the terminal panel; type a command and press Enter (`Ctrl+Alt+C`).
 - **Power**: the server name and state in the status bar; click it to start, stop, restart or kill.
 - **Find a file**: search the whole server by name (`Ctrl+P`).
+- **Shell**: a terminal inside the server container (`Ctrl+Alt+S`), see [SSH and shell](#ssh-and-shell).
+- **Live refresh**: files changed by the server show up in the explorer and in open editors.
+- **Read-only** for users without the `file.create` permission.
 
 ## Security
 
@@ -52,6 +55,8 @@ In both VS Codes:
 | Browser access lifetime | 12 hours | `VSCODE_WEB_TOKEN_HOURS` |
 | Computer access lifetime | 30 days | `VSCODE_DESKTOP_TOKEN_DAYS` |
 | Largest file VS Code can open | 50 MB | `VSCODE_MAX_FILE_SIZE` |
+| Shell (SSH and VS Code terminal) | off | `VSCODE_SSH_ENABLED` |
+| SSH agent port | 2222 | `VSCODE_SSH_PORT` |
 
 ## How it works
 
@@ -67,9 +72,26 @@ Desktop VS Code + extension ───────────────┤
 
 The VS Code extension in `extension/` is one plain JavaScript file. It runs both in the browser and in desktop VS Code, and only uses `fetch`.
 
-## SSH
+## SSH and shell
 
-A real shell inside the server container needs an agent on each Wings node, because Wings does not offer one. It is not part of this version. Pelican's built-in **SFTP** still works with any SFTP client.
+Give users a real shell **inside their server's container**, from any SSH client or straight from the VS Code terminal:
+
+```bash
+ssh <panel user>.<server id>@<node address> -p 2222
+```
+
+- Same logins as SFTP: the **panel password** or an **SSH key** added in the user's account. Panel rules about logins still apply.
+- Users need the **console** permission (`control.console`) and **SFTP** access. Others are refused.
+- The shell runs as the container's own unprivileged user (never root), in `/home/container`, inside the server's limits. The server must be running.
+- In VS Code: **Pelican: Open a shell in the server** (`Ctrl+Alt+S`), or pick **Pelican shell** in the terminal **+** menu.
+
+It needs a small agent on each Wings node (Node.js 18+). Install it on the node:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/olligatorugef/pelican_vscode/main/agent/install.sh | sudo bash
+```
+
+Then turn on **Shell (SSH and VS Code terminal)** in the plugin settings, and open **TCP port 2222** on the node's firewall and router. The agent serves SSH and the VS Code terminal (WebSocket over TLS, with the Wings certificate) on that single port. It reads `/etc/pelican/config.yml` and checks every login with the panel. Settings are in `/etc/pelican-vscode-ssh.env` (`PORT`, `IDLE_TIMEOUT_MINUTES`, `MAX_SESSIONS_PER_SERVER`).
 
 ## Build VS Code for the Web yourself
 

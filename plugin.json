@@ -2,14 +2,16 @@
     "id": "vscode",
     "name": "VS Code",
     "author": "X_olli",
-    "version": "1.0.0",
-    "description": "Edit your game server files in VS Code, in the browser or on your own computer, with the server console and power controls built in. Respects every subuser permission.",
+    "version": "1.1.0",
+    "description": "Edit your game server files in VS Code, in the browser or on your own computer, with the console, power controls and an SSH shell built in. Respects every subuser permission.",
     "category": "plugin",
     "url": "https://github.com/olligatorugef/pelican_vscode",
     "update_url": "https://pelican.dev/plugins/vscode/update.json",
     "namespace": "Xolli\\VsCode",
     "class": "VsCodePlugin",
-    "panels": ["server"],
+    "panels": [
+        "server"
+    ],
     "panel_version": "^1.0.0",
     "api_version": 1,
     "composer_packages": null

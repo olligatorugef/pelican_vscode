@@ -2,7 +2,7 @@
   "name": "pelican-remote",
   "displayName": "Pelican Panel",
   "description": "Edit the files of your Pelican game servers in VS Code, with the server console and power controls built in.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "xolli",
   "license": "MIT",
   "icon": "icon.png",
@@ -32,7 +32,9 @@
   "activationEvents": [
     "onFileSystem:pelican",
     "onUri",
-    "onStartupFinished"
+    "onStartupFinished",
+    "onTerminalProfile:pelican.shell",
+    "onTerminalProfile:pelican.console"
   ],
   "capabilities": {
     "virtualWorkspaces": true,
@@ -47,6 +49,17 @@
         "title": "Open server console",
         "category": "Pelican",
         "icon": "$(terminal)"
+      },
+      {
+        "command": "pelican.shell",
+        "title": "Open a shell in the server (SSH)",
+        "category": "Pelican",
+        "icon": "$(terminal-bash)"
+      },
+      {
+        "command": "pelican.copySsh",
+        "title": "Copy SSH command",
+        "category": "Pelican"
       },
       {
         "command": "pelican.power",
@@ -84,11 +97,24 @@
           "command": "pelican.console",
           "when": "view == workbench.explorer.fileView && pelican.connected",
           "group": "navigation@10"
+        },
+        {
+          "command": "pelican.shell",
+          "when": "view == workbench.explorer.fileView && pelican.connected",
+          "group": "navigation@11"
         }
       ],
       "commandPalette": [
         {
           "command": "pelican.console",
+          "when": "pelican.connected"
+        },
+        {
+          "command": "pelican.shell",
+          "when": "pelican.connected"
+        },
+        {
+          "command": "pelican.copySsh",
           "when": "pelican.connected"
         },
         {
@@ -131,6 +157,12 @@
         "key": "ctrl+alt+c",
         "mac": "cmd+alt+c",
         "when": "pelican.connected"
+      },
+      {
+        "command": "pelican.shell",
+        "key": "ctrl+alt+s",
+        "mac": "cmd+alt+s",
+        "when": "pelican.connected"
       }
     ],
     "configuration": {
@@ -153,8 +185,29 @@
           "default": {},
           "scope": "application",
           "markdownDescription": "Set by the panel when VS Code runs in the browser. Do not edit."
+        },
+        "pelican.refreshSeconds": {
+          "type": "number",
+          "default": 10,
+          "minimum": 3,
+          "maximum": 300,
+          "description": "How often open folders are checked for files changed on the server, in seconds."
         }
       }
+    },
+    "terminal": {
+      "profiles": [
+        {
+          "id": "pelican.shell",
+          "title": "Pelican shell (SSH)",
+          "icon": "terminal-bash"
+        },
+        {
+          "id": "pelican.console",
+          "title": "Pelican console",
+          "icon": "server-process"
+        }
+      ]
     }
   }
 }

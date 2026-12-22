@@ -79,6 +79,7 @@ class WorkbenchController extends Controller
             'productConfiguration' => array_filter($productConfiguration, fn ($v) => $v !== null),
             'configurationDefaults' => [
                 'pelican.webTokens' => [$authority => $token],
+                'workbench.colorTheme' => 'Dark 2026',
                 'security.workspace.trust.enabled' => false,
                 'workbench.startupEditor' => 'none',
                 'workbench.tips.enabled' => false,
@@ -122,6 +123,7 @@ class WorkbenchController extends Controller
                 'marketplace' => "vscode:extension/$extension",
                 'vsix' => config('vscode.extension_vsix'),
                 'days' => (int) config('vscode.desktop_token_days'),
+                'ssh' => $this->sshCommand($request, $server),
             ])
             ->header('Cache-Control', 'no-store')
             ->header('Referrer-Policy', 'no-referrer');
@@ -157,6 +159,19 @@ class WorkbenchController extends Controller
             'Access-Control-Allow-Origin' => '*',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    private function sshCommand(Request $request, Server $server): ?string
+    {
+        $user = $request->user();
+        if (!config('vscode.ssh_enabled') || !$user->can(SubuserPermission::ControlConsole, $server)) {
+            return null;
+        }
+        if ($server->owner_id !== $user->id && !$user->can('update', $server) && !$user->can(SubuserPermission::FileSftp, $server)) {
+            return null;
+        }
+
+        return sprintf('ssh %s.%s@%s -p %d', $user->username, $server->uuid_short, $server->node->fqdn, (int) config('vscode.ssh_port'));
     }
 
     private function resolve(Request $request, string $identifier): Server

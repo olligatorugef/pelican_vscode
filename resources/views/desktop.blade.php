@@ -23,6 +23,9 @@
         ol { color:var(--muted); padding-left:20px; margin:8px 0 0; }
         ol a { color:#93c5fd; }
         hr { border:0; border-top:1px solid var(--line); margin:24px 0; }
+        .cmd { display:flex; gap:8px; align-items:center; background:#0b0f17; border:1px solid var(--line); border-radius:8px; padding:8px 8px 8px 12px; }
+        .cmd code { flex:1; font:13px ui-monospace, SFMono-Regular, Consolas, monospace; color:#e5e7eb; overflow-x:auto; white-space:nowrap; }
+        .cmd button { background:#1f2937; color:var(--text); border:0; border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }
         small { color:var(--muted); display:block; margin-top:16px; font-size:12px; }
     </style>
 </head>
@@ -52,6 +55,12 @@
         <li>{{ trans('vscode::messages.desktop.step_open') }}</li>
         <li>{{ trans('vscode::messages.desktop.step_allow') }}</li>
     </ol>
+    @if ($ssh)
+        <hr>
+        <strong>SSH</strong>
+        <p>{{ trans('vscode::messages.desktop.ssh') }}</p>
+        <div class="cmd"><code id="ssh">{{ $ssh }}</code><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('ssh').textContent); this.textContent='✓'">{{ trans('vscode::messages.desktop.copy') }}</button></div>
+    @endif
     <small>{{ trans('vscode::messages.desktop.note', ['days' => $days]) }}</small>
 </main>
 <script>

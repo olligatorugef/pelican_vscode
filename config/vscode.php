@@ -18,6 +18,11 @@ return [
     // Extension marketplace used by VS Code in the browser. Open VSX is free and open: https://open-vsx.org
     'open_vsx' => (bool) env('VSCODE_OPEN_VSX', true),
 
+    // Shell inside the server container (SSH and VS Code terminal). Needs the agent on each Wings node:
+    // https://github.com/olligatorugef/pelican_vscode#ssh
+    'ssh_enabled' => (bool) env('VSCODE_SSH_ENABLED', false),
+    'ssh_port' => (int) env('VSCODE_SSH_PORT', 2222),
+
     // Largest file VS Code can open or save, in bytes.
     'max_file_size' => (int) env('VSCODE_MAX_FILE_SIZE', 50 * 1024 * 1024),
 

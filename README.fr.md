@@ -2,7 +2,7 @@
 
 <h1 align="center">VS Code pour Pelican Panel</h1>
 
-<p align="center">Modifiez les fichiers de vos serveurs de jeu dans <b>VS Code</b>, dans le navigateur ou sur votre ordinateur.<br>Console et boutons d'alimentation intégrés, permissions des sous-utilisateurs respectées.</p>
+<p align="center">Modifiez les fichiers de vos serveurs de jeu dans <b>VS Code</b>, dans le navigateur ou sur votre ordinateur.<br>Console, boutons d'alimentation et <b>shell SSH</b> intégrés, permissions des sous-utilisateurs respectées.</p>
 
 <p align="center"><a href="README.md">English</a> · <a href="https://github.com/olligatorugef/pelican_vscode/releases">Releases</a> · MIT</p>
 
@@ -24,6 +24,9 @@ Dans les deux VS Code :
 - **Console** : console du serveur en direct dans le terminal ; tapez une commande puis Entrée (`Ctrl+Alt+C`).
 - **Alimentation** : nom et état du serveur dans la barre d'état ; cliquez pour démarrer, arrêter, redémarrer ou tuer.
 - **Trouver un fichier** : recherche dans tout le serveur par nom (`Ctrl+P`).
+- **Shell** : un terminal dans le conteneur du serveur (`Ctrl+Alt+S`), voir [SSH et shell](#ssh-et-shell).
+- **Rafraîchissement en direct** : les fichiers modifiés par le serveur apparaissent dans l'explorateur et les éditeurs ouverts.
+- **Lecture seule** pour les utilisateurs sans la permission `file.create`.
 
 ## Sécurité
 
@@ -52,6 +55,8 @@ Dans les deux VS Code :
 | Durée d'un accès navigateur | 12 heures | `VSCODE_WEB_TOKEN_HOURS` |
 | Durée d'un accès ordinateur | 30 jours | `VSCODE_DESKTOP_TOKEN_DAYS` |
 | Plus gros fichier ouvrable | 50 Mo | `VSCODE_MAX_FILE_SIZE` |
+| Shell (SSH et terminal VS Code) | désactivé | `VSCODE_SSH_ENABLED` |
+| Port de l'agent SSH | 2222 | `VSCODE_SSH_PORT` |
 
 ## Fonctionnement
 
@@ -67,9 +72,26 @@ VS Code de bureau + extension ────────────────�
 
 L'extension VS Code du dossier `extension/` tient en un seul fichier JavaScript. Elle tourne dans le navigateur comme dans VS Code de bureau, et n'utilise que `fetch`.
 
-## SSH
+## SSH et shell
 
-Un vrai shell dans le conteneur du serveur demande un agent sur chaque nœud Wings, car Wings n'en fournit pas. Ce n'est pas dans cette version. Le **SFTP** intégré de Pelican fonctionne toujours avec n'importe quel client SFTP.
+Donnez à vos utilisateurs un vrai shell **dans le conteneur de leur serveur**, depuis n'importe quel client SSH ou directement depuis le terminal de VS Code :
+
+```bash
+ssh <utilisateur du panel>.<id du serveur>@<adresse du nœud> -p 2222
+```
+
+- Mêmes identifiants que le SFTP : le **mot de passe du panel** ou une **clé SSH** ajoutée dans le compte. Les règles de connexion du panel s'appliquent toujours.
+- Il faut la permission **console** (`control.console`) et l'accès **SFTP**. Les autres sont refusés.
+- Le shell tourne avec l'utilisateur non privilégié du conteneur (jamais root), dans `/home/container`, dans les limites du serveur. Le serveur doit être démarré.
+- Dans VS Code : **Pelican: Open a shell in the server** (`Ctrl+Alt+S`), ou **Pelican shell** dans le menu **+** du terminal.
+
+Il faut un petit agent sur chaque nœud Wings (Node.js 18+). Installez-le sur le nœud :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/olligatorugef/pelican_vscode/main/agent/install.sh | sudo bash
+```
+
+Activez ensuite **Shell (SSH et terminal VS Code)** dans les paramètres du plugin, et ouvrez le **port TCP 2222** sur le pare-feu et la box du nœud. L'agent sert le SSH et le terminal VS Code (WebSocket chiffré avec le certificat de Wings) sur ce seul port. Il lit `/etc/pelican/config.yml` et fait vérifier chaque connexion par le panel. Réglages dans `/etc/pelican-vscode-ssh.env` (`PORT`, `IDLE_TIMEOUT_MINUTES`, `MAX_SESSIONS_PER_SERVER`).
 
 ## Compiler VS Code pour le Web vous-même
 

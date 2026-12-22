@@ -35,7 +35,14 @@ class Client {
     this.base = `https://${this.host}/api/vscode/servers/${encodeURIComponent(this.server)}`;
     this.token = token;
     this.dirs = new Map();
+    this.seen = new Map(); // directory -> { sig, used } for the change poller
     this.info = null;
+  }
+
+  /** False when the user may only read files (no file.create permission). */
+  canWrite() {
+    const perms = (this.info && this.info.permissions) || [];
+    return perms.includes('*') || perms.includes('file.create');
   }
 
   async request(method, path, { query, body, raw } = {}) {
@@ -79,6 +86,8 @@ class Client {
     if (hit && Date.now() - hit.time < DIR_TTL) return hit.entries;
     const data = await this.request('GET', '/files/list', { query: { directory: dir } });
     this.dirs.set(dir, { time: Date.now(), entries: data.entries });
+    const prev = this.seen.get(dir);
+    this.seen.set(dir, { sig: signature(data.entries), entries: data.entries, used: Date.now(), polled: prev ? prev.polled : 0 });
     return data.entries;
   }
 
@@ -86,6 +95,14 @@ class Client {
     if (dir === undefined) this.dirs.clear();
     else this.dirs.delete(dir);
   }
+}
+
+function signature(entries) {
+  return entries.map((e) => `${e.name}|${e.directory ? 'd' : 'f'}|${e.size}|${e.modified}`).sort().join('\n');
+}
+
+function joinPath(dir, name) {
+  return (dir === '/' ? '' : dir) + '/' + name;
 }
 
 function parentOf(path) {
@@ -164,7 +181,8 @@ class PelicanFS {
         mtime,
         size: entry.size || 0,
       };
-      if (entry.readonly) stat.permissions = vscode.FilePermission.Readonly;
+      await client.getInfo().catch(() => null);
+      if (!client.canWrite()) stat.permissions = vscode.FilePermission.Readonly;
       return stat;
     } catch (e) {
       throw toFsError(e, uri);
@@ -265,6 +283,52 @@ class PelicanFS {
     ]);
   }
 
+  /**
+   * The panel cannot push file changes, so folders seen recently are listed again every few
+   * seconds while VS Code has focus. Files the server changed then refresh in the explorer and
+   * in editors that have no unsaved changes.
+   */
+  startPolling(seconds) {
+    const tick = async () => {
+      if (vscode.window.state && vscode.window.state.focused === false) return;
+      for (const client of clients.values()) {
+        const now = Date.now();
+        const dirs = [...client.seen.entries()]
+          .filter(([, v]) => now - v.used < 10 * 60 * 1000)
+          .sort((a, b) => a[1].polled - b[1].polled)
+          .slice(0, 6);
+        for (const [dir, before] of dirs) {
+          let entries;
+          try {
+            client.forget(dir);
+            const data = await client.request('GET', '/files/list', { query: { directory: dir } });
+            entries = data.entries;
+          } catch (_) {
+            continue;
+          }
+          const sig = signature(entries);
+          client.seen.set(dir, { sig, entries, used: before.used, polled: Date.now() });
+          client.dirs.set(dir, { time: Date.now(), entries });
+          if (sig === before.sig) continue;
+          const old = new Map((before.entries || []).map((e) => [e.name, e]));
+          const events = [];
+          const uri = (path) => vscode.Uri.from({ scheme: SCHEME, authority: client.authority, path });
+          for (const e of entries) {
+            const o = old.get(e.name);
+            if (!o) events.push({ type: vscode.FileChangeType.Created, uri: uri(joinPath(dir, e.name)) });
+            else if (!e.directory && (o.size !== e.size || o.modified !== e.modified)) events.push({ type: vscode.FileChangeType.Changed, uri: uri(joinPath(dir, e.name)) });
+            old.delete(e.name);
+          }
+          for (const name of old.keys()) events.push({ type: vscode.FileChangeType.Deleted, uri: uri(joinPath(dir, name)) });
+          events.push({ type: vscode.FileChangeType.Changed, uri: uri(dir) });
+          this._emitter.fire(events);
+        }
+      }
+    };
+    const timer = setInterval(() => tick().catch(() => {}), Math.max(3, seconds) * 1000);
+    return new vscode.Disposable(() => clearInterval(timer));
+  }
+
   refresh(authority) {
     const client = clients.get(authority);
     if (client) client.forget();
@@ -278,6 +342,12 @@ class PelicanFS {
 const ANSI_RESET = '\x1b[0m';
 
 function openConsole(client, name) {
+  const terminal = vscode.window.createTerminal({ name: `Console: ${name}`, pty: consolePty(client, name), iconPath: new vscode.ThemeIcon('server-process') });
+  terminal.show();
+  return terminal;
+}
+
+function consolePty(client, name) {
   const writeEmitter = new vscode.EventEmitter();
   let timer;
   let last = [];
@@ -356,9 +426,66 @@ function openConsole(client, name) {
     },
   };
 
-  const terminal = vscode.window.createTerminal({ name: `Console: ${name}`, pty, iconPath: new vscode.ThemeIcon('server-process') });
-  terminal.show();
-  return terminal;
+  return pty;
+}
+
+// ---------------------------------------------------------------- shell (SSH agent)
+
+function shellPty(client, name) {
+  const writeEmitter = new vscode.EventEmitter();
+  const closeEmitter = new vscode.EventEmitter();
+  const decoder = new TextDecoder();
+  let ws = null;
+  let size = { columns: 120, rows: 30 };
+  const write = (t) => writeEmitter.fire(t);
+  const send = (msg) => ws && ws.readyState === 1 && ws.send(JSON.stringify(msg));
+
+  return {
+    onDidWrite: writeEmitter.event,
+    onDidClose: closeEmitter.event,
+    open: async (dims) => {
+      if (dims) size = dims;
+      if (typeof WebSocket !== 'function') {
+        write('\x1b[31mThis version of VS Code cannot open WebSockets. Update VS Code, or use the SSH command (Pelican: Copy SSH command).\x1b[0m\r\n');
+        return;
+      }
+      write(`\x1b[36m\u25cf ${name}\x1b[0m: shell inside the server container. Type "exit" to close it.\r\n`);
+      let ticket;
+      try {
+        ticket = await client.request('POST', '/shell');
+      } catch (e) {
+        write(`\x1b[31m${e.message}\x1b[0m\r\n`);
+        return;
+      }
+      const url = `${ticket.url}?ticket=${encodeURIComponent(ticket.ticket)}&cols=${size.columns}&rows=${size.rows}`;
+      ws = new WebSocket(url);
+      ws.binaryType = 'arraybuffer';
+      ws.onmessage = (ev) => {
+        if (typeof ev.data === 'string') {
+          let msg;
+          try {
+            msg = JSON.parse(ev.data);
+          } catch (_) {
+            return write(ev.data);
+          }
+          if (msg.type === 'error') write(`\x1b[31m${msg.message}\x1b[0m\r\n`);
+          if (msg.type === 'exit') write(`\r\n\x1b[90m[shell closed, exit code ${msg.code}]\x1b[0m\r\n`);
+          return;
+        }
+        write(decoder.decode(new Uint8Array(ev.data), { stream: true }));
+      };
+      ws.onerror = () => write(`\r\n\x1b[31mThe shell agent on ${ticket.url.replace(/^wss?:\/\//, '').replace(/\/shell$/, '')} cannot be reached. Is it installed on this node, and is the port open?\x1b[0m\r\n`);
+      ws.onclose = (ev) => {
+        if (ev.code === 1000) setTimeout(() => closeEmitter.fire(), 800);
+      };
+    },
+    close: () => ws && ws.close(),
+    handleInput: (data) => send({ type: 'input', data }),
+    setDimensions: (dims) => {
+      size = dims;
+      send({ type: 'resize', cols: dims.columns, rows: dims.rows });
+    },
+  };
 }
 
 // ---------------------------------------------------------------- helpers
@@ -452,6 +579,50 @@ function activate(context) {
       openConsole(client, info.name);
     }),
 
+    vscode.commands.registerCommand('pelican.shell', async () => {
+      const client = await currentClient();
+      if (!client) return;
+      const info = await client.getInfo(true);
+      if (!info.ssh) {
+        vscode.window.showWarningMessage('Pelican: the shell is turned off on this panel, or your account lacks the console or SFTP permission.');
+        return;
+      }
+      const terminal = vscode.window.createTerminal({ name: `Shell: ${info.name}`, pty: shellPty(client, info.name), iconPath: new vscode.ThemeIcon('terminal-bash') });
+      terminal.show();
+    }),
+
+    vscode.window.registerTerminalProfileProvider('pelican.shell', {
+      provideTerminalProfile: async () => {
+        const client = await currentClient();
+        if (!client) throw new Error('Open a Pelican server first.');
+        const info = await client.getInfo(true);
+        if (!info.ssh) throw new Error('The shell is turned off, or you lack the console or SFTP permission.');
+        return new vscode.TerminalProfile({ name: `Shell: ${info.name}`, pty: shellPty(client, info.name), iconPath: new vscode.ThemeIcon('terminal-bash') });
+      },
+    }),
+
+    vscode.window.registerTerminalProfileProvider('pelican.console', {
+      provideTerminalProfile: async () => {
+        const client = await currentClient();
+        if (!client) throw new Error('Open a Pelican server first.');
+        const info = await client.getInfo();
+        return new vscode.TerminalProfile({ name: `Console: ${info.name}`, pty: consolePty(client, info.name), iconPath: new vscode.ThemeIcon('server-process') });
+      },
+    }),
+
+    vscode.commands.registerCommand('pelican.copySsh', async () => {
+      const client = await currentClient();
+      if (!client) return;
+      const info = await client.getInfo(true);
+      if (!info.ssh) {
+        vscode.window.showWarningMessage('Pelican: SSH is turned off on this panel, or your account lacks the console or SFTP permission.');
+        return;
+      }
+      const command = `ssh ${info.ssh.username}@${info.ssh.host} -p ${info.ssh.port}`;
+      await vscode.env.clipboard.writeText(command);
+      vscode.window.showInformationMessage(`Copied: ${command} (log in with your panel password or an SSH key from your panel account).`);
+    }),
+
     vscode.commands.registerCommand('pelican.power', async () => {
       const client = await currentClient();
       if (!client) return;
@@ -519,6 +690,8 @@ function activate(context) {
       vscode.window.showInformationMessage('Pelican: access forgotten on this computer. Revoke it in the panel too if you want.');
     }),
   );
+
+  context.subscriptions.push(fs.startPolling(vscode.workspace.getConfiguration('pelican').get('refreshSeconds') || 10));
 
   statusItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
   statusItem.command = 'pelican.power';

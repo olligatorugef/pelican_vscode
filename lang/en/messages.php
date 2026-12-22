@@ -23,6 +23,8 @@ return [
         'step_install' => 'Install the <a href=":marketplace">Pelican Panel</a> extension in VS Code (or download the <a href=":vsix">.vsix file</a> and drag it into the Extensions view).',
         'step_open' => 'Come back to this page and click "Open VS Code".',
         'step_allow' => 'Allow the browser to open VS Code, then allow VS Code to open the link.',
+        'ssh' => 'Or open a shell inside the server with any SSH client, with your panel password or an SSH key from your account:',
+        'copy' => 'Copy',
         'note' => 'This link gives VS Code access to this server only, with your permissions, for :days days. Revoke it at any time from the VS Code menu of the Files page.',
     ],
     'settings' => [
@@ -34,6 +36,9 @@ return [
         'desktop_enabled_help' => 'Adds "Open in VS Code on my computer". Users need the free "Pelican Panel" extension.',
         'open_vsx' => 'Extension marketplace (Open VSX)',
         'open_vsx_help' => 'Lets users install themes and language extensions from open-vsx.org in the browser version.',
+        'ssh_enabled' => 'Shell (SSH and VS Code terminal)',
+        'ssh_enabled_help' => 'A shell inside the server container, for users with the console and SFTP permissions. Install the agent on each Wings node first (see the README).',
+        'ssh_port' => 'SSH agent port',
         'install_web' => 'Install or update VS Code for the Web',
         'install_web_help' => 'Downloads VS Code for the Web from the plugin\'s GitHub releases when you save.',
         'web_hours' => 'Browser access lifetime',
