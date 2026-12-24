@@ -1,15 +1,15 @@
-<p align="center"><img src="docs/cover.png" alt="VS Code for Pelican Panel"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/olligatorugef/pelican_vscode/main/docs/cover.png" alt="VS Code for Pelican Panel"></p>
 
 <h1 align="center">VS Code for Pelican Panel</h1>
 
 <p align="center">Edit your game server files in <b>VS Code</b>, in the browser or on your own computer.<br>Console, power controls and an <b>SSH shell</b> built in. Every subuser permission is respected.</p>
 
-<p align="center"><a href="README.fr.md">Français</a> · <a href="https://github.com/olligatorugef/pelican_vscode/releases">Releases</a> · MIT</p>
+<p align="center"><a href="https://github.com/olligatorugef/pelican_vscode/blob/main/README.fr.md">Français</a> · <a href="https://github.com/olligatorugef/pelican_vscode/releases">Releases</a> · MIT</p>
 
 ---
 
-<p align="center"><img src="docs/screen-1.png" alt="VS Code in the browser"></p>
-<p align="center"><img src="docs/screen-2.png" alt="The VS Code menu and power controls"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/olligatorugef/pelican_vscode/main/docs/screen-1.png" alt="VS Code in the browser"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/olligatorugef/pelican_vscode/main/docs/screen-2.png" alt="The VS Code menu and power controls"></p>
 
 ## What it does
 

@@ -1,15 +1,15 @@
-<p align="center"><img src="docs/cover.png" alt="VS Code for Pelican Panel"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/olligatorugef/pelican_vscode/main/docs/cover.fr.png" alt="VS Code for Pelican Panel"></p>
 
 <h1 align="center">VS Code pour Pelican Panel</h1>
 
 <p align="center">Modifiez les fichiers de vos serveurs de jeu dans <b>VS Code</b>, dans le navigateur ou sur votre ordinateur.<br>Console, boutons d'alimentation et <b>shell SSH</b> intégrés, permissions des sous-utilisateurs respectées.</p>
 
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/olligatorugef/pelican_vscode/releases">Releases</a> · MIT</p>
+<p align="center"><a href="https://github.com/olligatorugef/pelican_vscode/blob/main/README.md">English</a> · <a href="https://github.com/olligatorugef/pelican_vscode/releases">Releases</a> · MIT</p>
 
 ---
 
-<p align="center"><img src="docs/screen-1.png" alt="VS Code dans le navigateur"></p>
-<p align="center"><img src="docs/screen-2.png" alt="Le menu VS Code et les commandes d’alimentation"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/olligatorugef/pelican_vscode/main/docs/screen-1.fr.png" alt="VS Code dans le navigateur"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/olligatorugef/pelican_vscode/main/docs/screen-2.fr.png" alt="Le menu VS Code et les commandes d’alimentation"></p>
 
 ## Ce que ça fait
 
