@@ -15,7 +15,7 @@ final class VsCodeTools extends ToolGroup
     {
         return [
             $this->tool('vscode_links', 'VS Code links', 'Links to open a server in VS Code: in the browser, in the desktop app, and the SSH command for a shell. Each one is only given when the account may use it. The links ask the user to sign in to the panel, so they are safe to share with them.',
-                'files:read', ['server' => self::serverProp()], ['server'],
+                'files:read', self::serverProp(), ['server'],
                 fn (array $a, ToolContext $ctx) => $this->links($a, $ctx), ['readOnly' => true]),
         ];
     }
