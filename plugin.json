@@ -2,7 +2,7 @@
     "id": "vscode",
     "name": "VS Code",
     "author": "X_olli",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Edit your game server files in VS Code, in the browser or on your own computer, with the console, power controls and an SSH shell built in. Respects every subuser permission.",
     "category": "plugin",
     "url": "https://github.com/olligatorugef/pelican_vscode",

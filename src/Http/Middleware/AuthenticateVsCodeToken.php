@@ -7,6 +7,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
+use Xolli\VsCode\Support\Permissions;
 use Xolli\VsCode\Support\Tokens;
 
 /**
@@ -36,6 +37,11 @@ class AuthenticateVsCodeToken
             || $server->subusers()->where('user_id', $user->id)->exists();
         if (!$allowed) {
             return response()->json(['message' => 'You no longer have access to this server.'], 403);
+        }
+
+        // The panel permission for this kind of access (browser or desktop) may have been taken away since.
+        if (!Permissions::canUseToken($user, $server, (string) $token->kind)) {
+            return response()->json(['message' => 'Your account may no longer open this server in VS Code.'], 403);
         }
 
         // Like the panel: a suspended server is closed to everyone but admins.

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 use Xolli\VsCode\Support\Tokens;
+use Xolli\VsCode\Support\Permissions;
 use Xolli\VsCode\Support\WebBuild;
 
 class WorkbenchController extends Controller
@@ -29,6 +30,7 @@ class WorkbenchController extends Controller
     {
         abort_unless(config('vscode.web_enabled'), 404);
         $server = $this->resolve($request, $server);
+        abort_unless(Permissions::canWeb($request->user(), $server), 403, trans('vscode::messages.web.no_permission'));
         abort_unless(WebBuild::installed(), 503, trans('vscode::messages.web.not_installed'));
 
         $host = $request->getHttpHost();
@@ -106,6 +108,7 @@ class WorkbenchController extends Controller
     {
         abort_unless(config('vscode.desktop_enabled'), 404);
         $server = $this->resolve($request, $server);
+        abort_unless(Permissions::canDesktop($request->user(), $server), 403, trans('vscode::messages.web.no_permission'));
 
         $token = Tokens::issue($request->user(), $server, 'desktop', 'Desktop · ' . $request->userAgent());
         $query = http_build_query(['panel' => url('/'), 'server' => $server->uuid_short, 'token' => $token]);
@@ -164,10 +167,7 @@ class WorkbenchController extends Controller
     private function sshCommand(Request $request, Server $server): ?string
     {
         $user = $request->user();
-        if (!config('vscode.ssh_enabled') || !$user->can(SubuserPermission::ControlConsole, $server)) {
-            return null;
-        }
-        if ($server->owner_id !== $user->id && !$user->can('update', $server) && !$user->can(SubuserPermission::FileSftp, $server)) {
+        if (!Permissions::canSsh($user, $server)) {
             return null;
         }
 

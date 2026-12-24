@@ -38,6 +38,20 @@ Dans les deux VS Code :
 - Chaque modification est inscrite dans le **journal d'activité** du serveur, marquée `via: vscode`.
 - Les utilisateurs révoquent leurs accès depuis la page Fichiers. Les jetons expirés sont supprimés chaque jour.
 
+## Permissions et Pelican MCP
+
+Le plugin ajoute ses propres permissions de sous-utilisateur dans **Serveur → Utilisateurs**. Elles s'ajoutent aux permissions fichiers, console et SFTP du panel, qui décident toujours de ce qui peut être lu et modifié. Le propriétaire du serveur et les admins les ont toujours.
+
+| Permission | Permet | Demande aussi |
+| --- | --- | --- |
+| `vscode.web` | VS Code dans le navigateur | Fichier : lire |
+| `vscode.desktop` | VS Code sur l'ordinateur de l'utilisateur | Fichier : lire |
+| `vscode.ssh` | Shell dans le conteneur (SSH et terminal VS Code) | Contrôle : console, Fichier : SFTP |
+
+Retirer une permission ferme aussi les fenêtres VS Code déjà ouvertes avec. Les sous-utilisateurs existants doivent recevoir ces permissions pour ouvrir VS Code.
+
+Avec le plugin [Pelican MCP](https://github.com/olligatorugef/pelican_mcp), les assistants IA reçoivent aussi `vscode_links` : les liens navigateur, PC et SSH que l'utilisateur peut utiliser (scope `files:read`).
+
 ## Installation
 
 1. Installez le plugin depuis la page des plugins de Pelican (ou copiez ce dossier dans `plugins/vscode` puis lancez `php artisan p:plugin:install vscode`).

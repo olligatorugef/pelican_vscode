@@ -76,7 +76,8 @@ async function panelAuth(type, username, secret, ip) {
   if (res.status !== 200) return null;
   const data = await res.json();
   const perms = data.permissions || [];
-  const allowed = perms.includes('*') || perms.includes('control.console');
+  // Console access and the plugin's own "vscode.ssh" subuser permission are both needed.
+  const allowed = perms.includes('*') || (perms.includes('control.console') && perms.includes('vscode.ssh'));
   return allowed ? { server: data.server, user: data.user, username } : { denied: true };
 }
 

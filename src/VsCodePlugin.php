@@ -20,6 +20,7 @@ use Filament\Panel;
 use Filament\Schemas\Components\Text;
 use Illuminate\Support\Facades\Artisan;
 use Xolli\VsCode\Models\VsCodeToken;
+use Xolli\VsCode\Support\Permissions;
 use Xolli\VsCode\Support\WebBuild;
 
 class VsCodePlugin implements HasPluginSettings, Plugin
@@ -45,12 +46,12 @@ class VsCodePlugin implements HasPluginSettings, Plugin
             Action::make('vscode_web')
                 ->label(fn () => $t('actions.web'))
                 ->icon('tabler-world-code')
-                ->visible(fn () => config('vscode.web_enabled') && WebBuild::installed())
+                ->visible(fn () => config('vscode.web_enabled') && WebBuild::installed() && ($s = $server()) && Permissions::canWeb(user(), $s))
                 ->url(fn () => route('vscode.web', ['server' => $server()->uuid_short]), shouldOpenInNewTab: true),
             Action::make('vscode_desktop')
                 ->label(fn () => $t('actions.desktop'))
                 ->icon('tabler-device-desktop-code')
-                ->visible(fn () => (bool) config('vscode.desktop_enabled'))
+                ->visible(fn () => config('vscode.desktop_enabled') && ($s = $server()) && Permissions::canDesktop(user(), $s))
                 ->url(fn () => route('vscode.desktop', ['server' => $server()->uuid_short]), shouldOpenInNewTab: true),
             Action::make('vscode_revoke')
                 ->label(fn () => $t('actions.revoke'))

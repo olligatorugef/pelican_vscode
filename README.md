@@ -38,6 +38,20 @@ In both VS Codes:
 - Every change is written to the server's **activity log**, marked `via: vscode`.
 - Users revoke their access from the Files page. Expired tokens are cleaned up every day.
 
+## Permissions and Pelican MCP
+
+The plugin adds its own subuser permissions in **Server → Users**. They come on top of the panel's file, console and SFTP permissions, which still decide what can be read and changed. Server owners and admins always have them.
+
+| Permission | Allows | Also needs |
+| --- | --- | --- |
+| `vscode.web` | VS Code in the browser | File: read |
+| `vscode.desktop` | VS Code on the user's computer | File: read |
+| `vscode.ssh` | Shell in the container (SSH and VS Code terminal) | Control: console, File: SFTP |
+
+Taking a permission away also closes the VS Code windows already open with it. Existing subusers need these permissions before they can open VS Code.
+
+With the [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) plugin installed, AI assistants also get `vscode_links`: the browser, desktop and SSH links the user may use (scope `files:read`).
+
 ## Install
 
 1. Install the plugin from the Pelican plugin page (or copy this folder to `plugins/vscode` and run `php artisan p:plugin:install vscode`).

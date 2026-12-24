@@ -21,6 +21,7 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
+use Xolli\VsCode\Support\Permissions;
 
 /**
  * File, console and power endpoints used by the "Pelican Panel" VS Code extension.
@@ -262,7 +263,7 @@ class ApiController extends Controller
         $server = $this->server($request, SubuserPermission::ControlConsole);
         $user = $request->user();
 
-        abort_unless($this->canUseShell($server, $user), 403, 'The shell is turned off, or your account lacks the "file.sftp" or "control.console" permission.');
+        abort_unless($this->canUseShell($server, $user), 403, 'The shell is turned off, or your account lacks the "file.sftp", "control.console" or "vscode.ssh" permission.');
 
         $now = time();
         $ticket = $this->jwt([
@@ -286,14 +287,8 @@ class ApiController extends Controller
 
     private function canUseShell(Server $server, $user): bool
     {
-        if (!config('vscode.ssh_enabled')) {
-            return false;
-        }
-
-        // Same rules as the agent: SFTP access (like the SSH login) and the console permission.
-        $sftp = $server->owner_id === $user->id || $user->can('update', $server) || $user->can(SubuserPermission::FileSftp, $server);
-
-        return $sftp && $user->can(SubuserPermission::ControlConsole, $server);
+        // Same rules as the agent: SFTP access (like the SSH login), the console and "vscode.ssh".
+        return Permissions::canSsh($user, $server);
     }
 
     private function jwt(array $claims, string $key): string

@@ -12,11 +12,25 @@ use Xolli\VsCode\Http\Controllers\ApiController;
 use Xolli\VsCode\Http\Controllers\WorkbenchController;
 use Xolli\VsCode\Http\Middleware\AuthenticateVsCodeToken;
 use Xolli\VsCode\Http\Middleware\VsCodeCors;
+use Xolli\VsCode\Mcp\VsCodeTools;
+use Xolli\VsCode\Support\Permissions;
 
 class VsCodeServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // Our subuser permissions, in Server → Users next to the panel's own.
+        Permissions::register();
+    }
+
     public function boot(): void
     {
+        // With the Pelican MCP plugin installed, add our tool through its documented extension point.
+        $registry = 'Xolli\\PelicanMcp\\Mcp\\ToolRegistry';
+        if (class_exists($registry) && property_exists($registry, 'groups') && !in_array(VsCodeTools::class, $registry::$groups, true)) {
+            $registry::$groups[] = VsCodeTools::class;
+        }
+
         RateLimiter::for('vscode', fn (Request $request) => Limit::perMinute(1200)->by('vscode:' . hash('sha256', (string) $request->bearerToken() ?: $request->ip())));
 
         // Pages opened from the panel: the user's normal session (login, 2FA) applies.
