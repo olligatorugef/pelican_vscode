@@ -139,7 +139,7 @@ class WorkbenchController extends Controller
     /** Static files of VS Code for the Web. Versioned path, cached for a year. */
     public function asset(string $version, string $path): BinaryFileResponse
     {
-        abort_unless($version === WebBuild::installedVersion(), 404);
+        abort_unless(WebBuild::installed() && $version === WebBuild::installedVersion(), 404);
 
         return $this->serve(WebBuild::root() . '/' . $version, $path);
     }
