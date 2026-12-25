@@ -31,5 +31,9 @@ jobs:
           npm view code-oss@1.151.1 version
           npm view code-oss@1.151.1 dist.tarball
           npm view code-oss@1.151.1 dist.integrity
+      - name: Verify npm package contains the Web workbench
+        run: |
+          npm pack code-oss@1.151.1 --dry-run --json > "$RUNNER_TEMP/code-oss-pack.json"
+          node -e 'const p = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/code-oss-pack.json", "utf8")); const files = p[0].files.map(f => f.path); const target = files.find(f => f.endsWith("out/vs/workbench/workbench.web.main.internal.js")); if (!target) throw new Error("The npm package does not contain the expected VS Code Web workbench."); console.log("Verified workbench path:", target);'
       - name: Validate JSON manifests
         run: node -e 'for (const file of ["plugin.json", "extension/package.json"]) JSON.parse(require("fs").readFileSync(file, "utf8"));'
