@@ -188,12 +188,15 @@ class WorkbenchController extends Controller
         }
 
         $parts = parse_url(str_replace('{{uuid}}', 'isolated', $template));
+        if (!is_array($parts)) {
+            return null;
+        }
+
         $host = strtolower((string) ($parts['host'] ?? ''));
         $panelHost = strtolower($request->getHost());
 
         if (
-            !is_array($parts)
-            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
             || !str_starts_with($host, 'isolated.')
             || strcasecmp($host, $panelHost) === 0
             || str_ends_with($host, '.' . $panelHost)
