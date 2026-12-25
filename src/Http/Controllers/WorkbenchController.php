@@ -55,7 +55,7 @@ class WorkbenchController extends Controller
                 ?? (isset($product['commit']) ? 'https://{{uuid}}.vscode-cdn.net/stable/' . $product['commit'] . '/out/vs/workbench/contrib/webview/browser/pre/' : null),
         ];
 
-        if (config('vscode.open_vsx')) {
+        $webEndpointTemplate = $this->isolatedWebEndpointTemplate($request);\n        if ($webEndpointTemplate !== null) {\n            $productConfiguration['webEndpointUrlTemplate'] = $webEndpointTemplate;\n        }\n\n        if (config('vscode.open_vsx') && $webEndpointTemplate !== null) {
             $productConfiguration['extensionsGallery'] = [
                 'serviceUrl' => 'https://open-vsx.org/vscode/gallery',
                 'itemUrl' => 'https://open-vsx.org/vscode/item',
@@ -164,14 +164,30 @@ class WorkbenchController extends Controller
         ]);
     }
 
-    private function sshCommand(Request $request, Server $server): ?string
+    /**
+     * Open VSX runs extension code in the browser. Only enable it when its web endpoint
+     * is configured on a distinct HTTPS host, isolated from the authenticated panel origin.
+     */
+    private function isolatedWebEndpointTemplate(Request $request): ?string
     {
-        $user = $request->user();
-        if (!Permissions::canSsh($user, $server)) {
+        $template = trim((string) config('vscode.web_endpoint_url_template'));
+        if ($template === '' || !str_contains($template, '{{uuid}}')) {
             return null;
         }
 
-        return sprintf('ssh %s.%s@%s -p %d', $user->username, $server->uuid_short, $server->node->fqdn, (int) config('vscode.ssh_port'));
+        $parts = parse_url(str_replace('{{uuid}}', 'isolated', $template));
+        if (
+            !is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || empty($parts['host'])
+            || strcasecmp((string) $parts['host'], $request->getHost()) === 0
+            || isset($parts['user'])
+            || isset($parts['pass'])
+        ) {
+            return null;
+        }
+
+        return $template;
     }
 
     private function resolve(Request $request, string $identifier): Server
