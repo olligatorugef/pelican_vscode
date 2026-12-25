@@ -55,7 +55,12 @@ class WorkbenchController extends Controller
                 ?? (isset($product['commit']) ? 'https://{{uuid}}.vscode-cdn.net/stable/' . $product['commit'] . '/out/vs/workbench/contrib/webview/browser/pre/' : null),
         ];
 
-        $webEndpointTemplate = $this->isolatedWebEndpointTemplate($request);\n        if ($webEndpointTemplate !== null) {\n            $productConfiguration['webEndpointUrlTemplate'] = $webEndpointTemplate;\n        }\n\n        if (config('vscode.open_vsx') && $webEndpointTemplate !== null) {
+        $webEndpointTemplate = $this->isolatedWebEndpointTemplate($request);
+        if ($webEndpointTemplate !== null) {
+            $productConfiguration['webEndpointUrlTemplate'] = $webEndpointTemplate;
+        }
+
+        if (config('vscode.open_vsx') && $webEndpointTemplate !== null) {
             $productConfiguration['extensionsGallery'] = [
                 'serviceUrl' => 'https://open-vsx.org/vscode/gallery',
                 'itemUrl' => 'https://open-vsx.org/vscode/item',
@@ -126,7 +131,6 @@ class WorkbenchController extends Controller
                 'marketplace' => "vscode:extension/$extension",
                 'vsix' => config('vscode.extension_vsix'),
                 'days' => (int) config('vscode.desktop_token_days'),
-                'ssh' => $this->sshCommand($request, $server),
             ])
             ->header('Cache-Control', 'no-store')
             ->header('Referrer-Policy', 'no-referrer');
@@ -135,7 +139,7 @@ class WorkbenchController extends Controller
     /** Static files of VS Code for the Web. Versioned path, cached for a year. */
     public function asset(string $version, string $path): BinaryFileResponse
     {
-        abort_unless(preg_match('/^[\w.\-]+$/', $version) === 1, 404);
+        abort_unless($version === WebBuild::installedVersion(), 404);
 
         return $this->serve(WebBuild::root() . '/' . $version, $path);
     }
