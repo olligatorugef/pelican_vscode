@@ -57,14 +57,14 @@ Avec le plugin [Pelican MCP](https://github.com/olligatorugef/pelican_mcp), les 
    ```bash
    php artisan vscode:install-web
    ```
-   Le paquet npm `code-oss@1.151.1` est téléchargé, son intégrité SHA-512 enregistrée dans le plugin est vérifiée, puis il est extrait dans `storage/app/vscode-web`.
+   **Temporairement indisponible :** l'installation reste désactivée tant que l'empreinte SHA-512 vérifiée de `code-oss@1.151.1` n'est pas intégrée au plugin. L'installateur refuse tout téléchargement ou extraction sans cette empreinte.
 3. **VS Code sur l'ordinateur** : les utilisateurs installent une fois l'extension **Pelican Panel** (`xolli.pelican-remote`), ou glissent `pelican-remote.vsix` depuis les [releases](https://github.com/olligatorugef/pelican_vscode/releases) dans VS Code.
 
 ### Paramètres
 
 | Paramètre | Défaut | `.env` |
 |---|---|---|
-| VS Code dans le navigateur | activé | `VSCODE_WEB_ENABLED` |
+| VS Code dans le navigateur | désactivé jusqu'à l'épinglage de l'intégrité du paquet | `VSCODE_WEB_ENABLED` |
 | VS Code sur l'ordinateur | activé | `VSCODE_DESKTOP_ENABLED` |
 | Magasin d'extensions Open VSX | désactivé jusqu'à la configuration d'un domaine isolé | `VSCODE_OPEN_VSX` |
 | Domaine isolé pour les extensions Web | non configuré | `VSCODE_WEB_ENDPOINT_URL_TEMPLATE` |
