@@ -57,14 +57,14 @@ With the [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) plugin inst
    ```bash
    php artisan vscode:install-web
    ```
-   **Temporarily unavailable:** installation remains disabled until the verified SHA-512 integrity for `code-oss@1.151.1` is committed to the plugin. The installer refuses to download or extract a package without that pin.
+   The installer downloads the pinned `code-oss@1.151.1` npm package and verifies its committed SHA-512 integrity before extraction. Custom versions and download URLs are not accepted.
 3. **VS Code on the computer**: users install the **Pelican Panel** extension (`xolli.pelican-remote`) once, or drag `pelican-remote.vsix` from the [releases](https://github.com/olligatorugef/pelican_vscode/releases) into VS Code.
 
 ### Settings
 
 | Setting | Default | `.env` |
 |---|---|---|
-| VS Code in the browser | off until the package integrity is pinned | `VSCODE_WEB_ENABLED` |
+| VS Code in the browser | off by default; enable after installation | `VSCODE_WEB_ENABLED` |
 | VS Code on the computer | on | `VSCODE_DESKTOP_ENABLED` |
 | Open VSX extension marketplace | off until an isolated domain is configured | `VSCODE_OPEN_VSX` |
 | Isolated web extension host | unset | `VSCODE_WEB_ENDPOINT_URL_TEMPLATE` |
