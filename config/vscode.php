@@ -15,7 +15,7 @@ return [
     'web_version' => '1.151.1',
 
     // Marketplace extensions require a separately hosted web endpoint.
-    // Configure a dedicated HTTPS subdomain, e.g. https://{{uuid}}.extensions.example.com.
+    // Configure a dedicated HTTPS domain, separate from the panel's registered domain.
     'web_endpoint_url_template' => env('VSCODE_WEB_ENDPOINT_URL_TEMPLATE', ''),
     'open_vsx' => (bool) env('VSCODE_OPEN_VSX', false),
 
