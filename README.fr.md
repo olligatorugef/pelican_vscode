@@ -17,7 +17,7 @@ Un menu **VS Code** apparaît sur la page **Fichiers** de chaque serveur :
 
 | | |
 |---|---|
-| **Ouvrir VS Code dans le navigateur** | VS Code complet (version open source Code - OSS) servi par votre panel. Rien à installer pour vos utilisateurs. Thèmes et extensions de langage depuis [Open VSX](https://open-vsx.org). |
+| **Ouvrir VS Code dans le navigateur** | VS Code complet (version open source Code - OSS) servi par votre panel. Rien à installer pour vos utilisateurs. Thèmes et extensions de langage depuis [Open VSX](https://open-vsx.org), uniquement après configuration d'un domaine HTTPS distinct. |
 | **Ouvrir dans VS Code sur mon ordinateur** | Ouvre le serveur comme un dossier dans le VS Code de l'utilisateur (aussi VS Code Insiders, Cursor et VSCodium) avec l'extension gratuite **Pelican Panel**. |
 | **Révoquer les accès VS Code** | Coupe d'un coup toutes les fenêtres VS Code ouvertes sur ce serveur. |
 
@@ -27,7 +27,6 @@ Dans les deux VS Code :
 - **Console** : console du serveur en direct dans le terminal ; tapez une commande puis Entrée (`Ctrl+Alt+C`).
 - **Alimentation** : nom et état du serveur dans la barre d'état ; cliquez pour démarrer, arrêter, redémarrer ou tuer.
 - **Trouver un fichier** : recherche dans tout le serveur par nom (`Ctrl+P`).
-- **Shell** : un terminal dans le conteneur du serveur (`Ctrl+Alt+S`), voir [SSH et shell](#ssh-et-shell).
 - **Rafraîchissement en direct** : les fichiers modifiés par le serveur apparaissent dans l'explorateur et les éditeurs ouverts.
 - **Lecture seule** pour les utilisateurs sans la permission `file.create`.
 
@@ -46,7 +45,6 @@ Le plugin ajoute ses propres permissions de sous-utilisateur dans **Serveur → 
 | --- | --- | --- |
 | `vscode.web` | VS Code dans le navigateur | Fichier : lire |
 | `vscode.desktop` | VS Code sur l'ordinateur de l'utilisateur | Fichier : lire |
-| `vscode.ssh` | Shell dans le conteneur (SSH et terminal VS Code) | Contrôle : console, Fichier : SFTP |
 
 Retirer une permission ferme aussi les fenêtres VS Code déjà ouvertes avec. Les sous-utilisateurs existants doivent recevoir ces permissions pour ouvrir VS Code.
 
@@ -59,7 +57,7 @@ Avec le plugin [Pelican MCP](https://github.com/olligatorugef/pelican_mcp), les 
    ```bash
    php artisan vscode:install-web
    ```
-   Environ 65 Mo sont téléchargés (Code - OSS compilé par le workflow GitHub Actions de ce dépôt) dans `storage/app/vscode-web`.
+   Le paquet npm `code-oss@1.151.1` est téléchargé, son intégrité SHA-512 enregistrée dans le plugin est vérifiée, puis il est extrait dans `storage/app/vscode-web`.
 3. **VS Code sur l'ordinateur** : les utilisateurs installent une fois l'extension **Pelican Panel** (`xolli.pelican-remote`), ou glissent `pelican-remote.vsix` depuis les [releases](https://github.com/olligatorugef/pelican_vscode/releases) dans VS Code.
 
 ### Paramètres
@@ -68,12 +66,11 @@ Avec le plugin [Pelican MCP](https://github.com/olligatorugef/pelican_mcp), les 
 |---|---|---|
 | VS Code dans le navigateur | activé | `VSCODE_WEB_ENABLED` |
 | VS Code sur l'ordinateur | activé | `VSCODE_DESKTOP_ENABLED` |
-| Magasin d'extensions Open VSX | activé | `VSCODE_OPEN_VSX` |
+| Magasin d'extensions Open VSX | désactivé jusqu'à la configuration d'un domaine isolé | `VSCODE_OPEN_VSX` |
+| Domaine isolé pour les extensions Web | non configuré | `VSCODE_WEB_ENDPOINT_URL_TEMPLATE` |
 | Durée d'un accès navigateur | 12 heures | `VSCODE_WEB_TOKEN_HOURS` |
 | Durée d'un accès ordinateur | 30 jours | `VSCODE_DESKTOP_TOKEN_DAYS` |
 | Plus gros fichier ouvrable | 50 Mo | `VSCODE_MAX_FILE_SIZE` |
-| Shell (SSH et terminal VS Code) | désactivé | `VSCODE_SSH_ENABLED` |
-| Port de l'agent SSH | 2222 | `VSCODE_SSH_PORT` |
 
 ## Fonctionnement
 
@@ -89,30 +86,9 @@ VS Code de bureau + extension ────────────────�
 
 L'extension VS Code du dossier `extension/` tient en un seul fichier JavaScript. Elle tourne dans le navigateur comme dans VS Code de bureau, et n'utilise que `fetch`.
 
-## SSH et shell
+## Paquet VS Code pour le Web
 
-Donnez à vos utilisateurs un vrai shell **dans le conteneur de leur serveur**, depuis n'importe quel client SSH ou directement depuis le terminal de VS Code :
-
-```bash
-ssh <utilisateur du panel>.<id du serveur>@<adresse du nœud> -p 2222
-```
-
-- Mêmes identifiants que le SFTP : le **mot de passe du panel** ou une **clé SSH** ajoutée dans le compte. Les règles de connexion du panel s'appliquent toujours.
-- Il faut la permission **console** (`control.console`) et l'accès **SFTP**. Les autres sont refusés.
-- Le shell tourne avec l'utilisateur non privilégié du conteneur (jamais root), dans `/home/container`, dans les limites du serveur. Le serveur doit être démarré.
-- Dans VS Code : **Pelican: Open a shell in the server** (`Ctrl+Alt+S`), ou **Pelican shell** dans le menu **+** du terminal.
-
-Il faut un petit agent sur chaque nœud Wings (Node.js 18+). Installez-le sur le nœud :
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/olligatorugef/pelican_vscode/main/agent/install.sh | sudo bash
-```
-
-Activez ensuite **Shell (SSH et terminal VS Code)** dans les paramètres du plugin, et ouvrez le **port TCP 2222** sur le pare-feu et la box du nœud. L'agent sert le SSH et le terminal VS Code (WebSocket chiffré avec le certificat de Wings) sur ce seul port. Il lit `/etc/pelican/config.yml` et fait vérifier chaque connexion par le panel. Réglages dans `/etc/pelican-vscode-ssh.env` (`PORT`, `IDLE_TIMEOUT_MINUTES`, `MAX_SESSIONS_PER_SERVER`).
-
-## Compiler VS Code pour le Web vous-même
-
-Lancez le workflow **Build VS Code for the Web** (onglet Actions) avec une version de VS Code. Il compile `microsoft/vscode` (`gulp vscode-web-min`) et joint `vscode-web-<version>.tar.gz` à une release. Pointez `VSCODE_WEB_DOWNLOAD` vers votre fork si vous voulez.
+L'installateur n'accepte que la version du paquet npm épinglée et son intégrité SHA-512 enregistrée dans le plugin. Les builds personnalisés et URL de téléchargement personnalisées ne sont pas pris en charge dans cette version.
 
 ## Licence
 
