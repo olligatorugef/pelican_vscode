@@ -15,7 +15,7 @@ return [
     'web_package' => 'code-oss',
     'web_version' => '1.151.1',
     // Fail closed until the exact npm registry SHA-512 is verified and committed here.
-    'web_integrity' => null,
+    'web_integrity' => 'sha512-B1nBpIy30huhYj3cQmQispFV1y5X2lZOMQ7LyHbZRVSsKMR4E18BiSgmL0PSXD5+EveCXImDstL8nfb39xpnyQ==',
 
     // Marketplace extensions require a separately hosted web endpoint.
     // Configure a dedicated HTTPS domain, separate from the panel's registered domain.
