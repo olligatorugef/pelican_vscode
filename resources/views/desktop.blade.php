@@ -55,12 +55,6 @@
         <li>{{ trans('vscode::messages.desktop.step_open') }}</li>
         <li>{{ trans('vscode::messages.desktop.step_allow') }}</li>
     </ol>
-    @if ($ssh)
-        <hr>
-        <strong>SSH</strong>
-        <p>{{ trans('vscode::messages.desktop.ssh') }}</p>
-        <div class="cmd"><code id="ssh">{{ $ssh }}</code><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('ssh').textContent); this.textContent='✓'">{{ trans('vscode::messages.desktop.copy') }}</button></div>
-    @endif
     <small>{{ trans('vscode::messages.desktop.note', ['days' => $days]) }}</small>
 </main>
 <script>
