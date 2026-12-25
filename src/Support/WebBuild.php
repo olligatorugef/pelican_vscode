@@ -5,7 +5,7 @@ namespace Xolli\VsCode\Support;
 use Illuminate\Support\Facades\File;
 
 /**
- * The VS Code for the Web files (Code - OSS) installed by `php artisan vscode:install-web`.
+ * The VS Code for the Web files installed by the plugin.
  * They live in storage/app/vscode-web/<version>/.
  */
 class WebBuild
@@ -29,11 +29,24 @@ class WebBuild
         return $version ? self::root() . '/' . $version : null;
     }
 
+    public static function integrityPinned(): bool
+    {
+        return preg_match('/^sha512-[A-Za-z0-9+\/]{86}==$/D', (string) config('vscode.web_integrity')) === 1;
+    }
+
     public static function installed(): bool
     {
         $path = self::path();
+        if (!self::integrityPinned() || $path === null || !File::exists($path . '/.pelican-integrity')) {
+            return false;
+        }
 
-        return $path !== null && File::exists($path . '/out/vs/workbench/workbench.web.main.internal.js');
+        $marker = trim(File::get($path . '/.pelican-integrity'));
+        if (!hash_equals((string) config('vscode.web_integrity'), $marker)) {
+            return false;
+        }
+
+        return File::exists($path . '/out/vs/workbench/workbench.web.main.internal.js');
     }
 
     /** product.json of the build (commit, quality...). */
