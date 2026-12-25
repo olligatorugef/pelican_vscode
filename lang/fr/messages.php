@@ -27,7 +27,7 @@ return [
     ],
     'settings' => [
         'web_installed' => 'VS Code pour le Web est installé : version',
-        'web_missing' => "VS Code pour le Web est indisponible tant que l'empreinte SHA-512 vérifiée de code-oss@1.151.1 n'est pas intégrée au plugin.",
+        'web_missing' => "VS Code pour le Web n'est pas encore installé : activez « Installer ou mettre à jour VS Code pour le Web » ci-dessous et enregistrez.",
         'web_enabled' => 'VS Code dans le navigateur',
         'web_enabled_help' => "Ajoute « Ouvrir VS Code dans le navigateur » à la page Fichiers après installation d'un build Code - OSS vérifié.",
         'desktop_enabled' => 'VS Code sur l\'ordinateur',
@@ -37,7 +37,7 @@ return [
         'web_endpoint_url_template' => 'Modèle de domaine dédié aux extensions',
         'web_endpoint_url_template_help' => 'Utilisez un domaine distinct (pas un sous-domaine du domaine du panel), en HTTPS, avec exactement un marqueur {{uuid}}, par exemple https://{{uuid}}.extensions.example.net. Obligatoire avant d\'activer Open VSX.',
         'install_web' => 'Installer ou mettre à jour VS Code pour le Web',
-        'install_web_help' => 'Temporairement désactivé jusqu\'à l\'intégration de l\'empreinte SHA-512 vérifiée de code-oss@1.151.1.',
+        'install_web_help' => 'Télécharge le paquet npm code-oss@1.151.1 et vérifie son SHA-512 avant extraction.',
         'web_hours' => 'Durée d\'un accès navigateur',
         'desktop_days' => 'Durée d\'un accès ordinateur',
         'max_size' => 'Plus gros fichier ouvrable dans VS Code',
