@@ -172,21 +172,37 @@ class WorkbenchController extends Controller
      * Open VSX runs extension code in the browser. Only enable it when its web endpoint
      * is configured on a distinct HTTPS host, isolated from the authenticated panel origin.
      */
+    /**
+     * Open VSX executes extension code in the browser. Enable it only on a dedicated,
+     * separate HTTPS domain, not the panel host or one of its subdomains.
+     */
     private function isolatedWebEndpointTemplate(Request $request): ?string
     {
         $template = trim((string) config('vscode.web_endpoint_url_template'));
-        if ($template === '' || !str_contains($template, '{{uuid}}')) {
+        if ($template === '' || substr_count($template, '{{uuid}}') !== 1) {
             return null;
         }
 
+        $templateParts = parse_url($template);
         $parts = parse_url(str_replace('{{uuid}}', 'isolated', $template));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $panelHost = strtolower($request->getHost());
+
         if (
             !is_array($parts)
+            || !is_array($templateParts)
             || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
             || empty($parts['host'])
-            || strcasecmp((string) $parts['host'], $request->getHost()) === 0
+            || !str_contains(strtolower((string) ($templateParts['host'] ?? '')), '{{uuid}}')
+            || strcasecmp($host, $panelHost) === 0
+            || str_ends_with($host, '.' . $panelHost)
+            || str_ends_with($panelHost, '.' . $host)
             || isset($parts['user'])
             || isset($parts['pass'])
+            || isset($parts['port'])
+            || isset($parts['query'])
+            || isset($parts['fragment'])
+            || !empty($parts['path'])
         ) {
             return null;
         }
