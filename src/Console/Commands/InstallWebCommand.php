@@ -100,6 +100,7 @@ class InstallWebCommand extends Command
 
             return self::FAILURE;
         }
+        File::put($staging . '/.pelican-integrity', $integrity);
         File::deleteDirectory($work);
 
         if (File::exists($target) && !File::moveDirectory($target, $backup)) {
