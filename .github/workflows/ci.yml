@@ -26,5 +26,10 @@ jobs:
         run: find . -type f -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l
       - name: Check extension JavaScript syntax
         run: node --check extension/extension.js
+      - name: Verify pinned npm package metadata
+        run: |
+          npm view code-oss@1.151.1 version
+          npm view code-oss@1.151.1 dist.tarball
+          npm view code-oss@1.151.1 dist.integrity
       - name: Validate JSON manifests
         run: node -e 'for (const file of ["plugin.json", "extension/package.json"]) JSON.parse(require("fs").readFileSync(file, "utf8"));'
