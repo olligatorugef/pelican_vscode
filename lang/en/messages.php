@@ -27,7 +27,7 @@ return [
     ],
     'settings' => [
         'web_installed' => 'VS Code for the Web is installed: version',
-        'web_missing' => 'VS Code for the Web is unavailable until the verified SHA-512 for code-oss@1.151.1 is committed to the plugin.',
+        'web_missing' => 'VS Code for the Web is not installed yet. Enable "Install or update VS Code for the Web" below and save.',
         'web_enabled' => 'VS Code in the browser',
         'web_enabled_help' => 'Adds "Open VS Code in the browser" to the Files page after a verified Code - OSS build is installed.',
         'desktop_enabled' => 'VS Code on the computer',
@@ -37,7 +37,7 @@ return [
         'web_endpoint_url_template' => 'Dedicated extension domain template',
         'web_endpoint_url_template_help' => 'Use a separate domain (not a subdomain of the panel domain), HTTPS, and exactly one {{uuid}} placeholder, for example https://{{uuid}}.extensions.example.net. Required before enabling Open VSX.',
         'install_web' => 'Install or update VS Code for the Web',
-        'install_web_help' => 'Temporarily disabled until the verified code-oss@1.151.1 SHA-512 is committed to the plugin.',
+        'install_web_help' => 'Downloads the pinned code-oss@1.151.1 npm package and verifies its SHA-512 before extraction.',
         'web_hours' => 'Browser access lifetime',
         'desktop_days' => 'Computer access lifetime',
         'max_size' => 'Largest file VS Code can open',
