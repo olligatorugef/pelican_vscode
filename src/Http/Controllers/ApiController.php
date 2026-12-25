@@ -83,11 +83,6 @@ class ApiController extends Controller
             'egg' => $server->egg?->name,
             'panel_url' => $panelUrl,
             'max_file_size' => (int) config('vscode.max_file_size'),
-            'ssh' => $this->canUseShell($server, $user) ? [
-                'host' => $server->node->fqdn,
-                'port' => (int) config('vscode.ssh_port'),
-                'username' => $user->username . '.' . $server->uuid_short,
-            ] : null,
             'permissions' => array_values(array_map(fn ($p) => $p->value, array_filter(SubuserPermission::cases(), fn ($p) => $user->can($p, $server)))),
         ]);
     }
@@ -255,49 +250,6 @@ class ApiController extends Controller
         $this->log('server:power.' . $signal);
 
         return response()->noContent();
-    }
-
-    /** One-time ticket (60 s) to open a shell in the container through the node's SSH agent. */
-    public function shell(Request $request): JsonResponse
-    {
-        $server = $this->server($request, SubuserPermission::ControlConsole);
-        $user = $request->user();
-
-        abort_unless($this->canUseShell($server, $user), 403, 'The shell is turned off, or your account lacks the "file.sftp", "control.console" or "vscode.ssh" permission.');
-
-        $now = time();
-        $ticket = $this->jwt([
-            'aud' => 'pelican-vscode-shell',
-            'iss' => config('app.url'),
-            'server_uuid' => $server->uuid,
-            'user_uuid' => $user->uuid,
-            'username' => $user->username,
-            'iat' => $now,
-            'exp' => $now + 60,
-            'jti' => bin2hex(random_bytes(16)),
-        ], $server->node->daemon_token);
-
-        $this->log('server:console.shell', ['node' => $server->node->name]);
-
-        return response()->json([
-            'url' => sprintf('%s://%s:%d/shell', $server->node->scheme === 'https' ? 'wss' : 'ws', $server->node->fqdn, (int) config('vscode.ssh_port')),
-            'ticket' => $ticket,
-        ]);
-    }
-
-    private function canUseShell(Server $server, $user): bool
-    {
-        // Same rules as the agent: SFTP access (like the SSH login), the console and "vscode.ssh".
-        return Permissions::canSsh($user, $server);
-    }
-
-    private function jwt(array $claims, string $key): string
-    {
-        $b64 = fn (string $s) => rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
-        $head = $b64(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
-        $body = $b64(json_encode($claims));
-
-        return "$head.$body." . $b64(hash_hmac('sha256', "$head.$body", $key, true));
     }
 
     private function server(Request $request, ?SubuserPermission $permission, bool $requireReady = true): Server
