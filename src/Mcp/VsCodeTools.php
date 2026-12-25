@@ -14,7 +14,7 @@ final class VsCodeTools extends ToolGroup
     public function tools(): array
     {
         return [
-            $this->tool('vscode_links', 'VS Code links', 'Links to open a server in VS Code: in the browser, in the desktop app, and the SSH command for a shell. Each one is only given when the account may use it. The links ask the user to sign in to the panel, so they are safe to share with them.',
+            $this->tool('vscode_links', 'VS Code links', 'Links to open a server in VS Code, in the browser or in the desktop app. Each link is only given when the account may use it. The links ask the user to sign in to the panel, so they are safe to share with them.',
                 'files:read', self::serverProp(), ['server'],
                 fn (array $a, ToolContext $ctx) => $this->links($a, $ctx), ['readOnly' => true]),
         ];
@@ -31,8 +31,6 @@ final class VsCodeTools extends ToolGroup
                 ? route('vscode.web', ['server' => $server->uuid_short]) : null,
             'desktop' => config('vscode.desktop_enabled') && Permissions::canDesktop($user, $server)
                 ? route('vscode.desktop', ['server' => $server->uuid_short]) : null,
-            'ssh' => Permissions::canSsh($user, $server)
-                ? sprintf('ssh %s.%s@%s -p %d', $user->username, $server->uuid_short, $server->node->fqdn, (int) config('vscode.ssh_port')) : null,
         ];
     }
 }
