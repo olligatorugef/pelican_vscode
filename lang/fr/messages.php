@@ -29,7 +29,7 @@ return [
         'web_installed' => 'VS Code pour le Web est installé : version',
         'web_missing' => 'VS Code pour le Web est indisponible tant que l\'empreinte SHA-512 vérifiée de code-oss@1.151.1 n'est pas intégrée au plugin.',
         'web_enabled' => 'VS Code dans le navigateur',
-        'web_enabled_help' => 'Ajoute « Ouvrir VS Code dans le navigateur » à la page Fichiers après installation d'un build Code - OSS vérifié.',
+        'web_enabled_help' => "Ajoute « Ouvrir VS Code dans le navigateur » à la page Fichiers après installation d'un build Code - OSS vérifié.",
         'desktop_enabled' => 'VS Code sur l\'ordinateur',
         'desktop_enabled_help' => 'Ajoute « Ouvrir dans VS Code sur mon ordinateur ». Les utilisateurs ont besoin de l\'extension gratuite « Pelican Panel ».',
         'open_vsx' => 'Magasin d\'extensions (Open VSX)',
