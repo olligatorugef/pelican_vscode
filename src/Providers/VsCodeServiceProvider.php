@@ -60,7 +60,6 @@ class VsCodeServiceProvider extends ServiceProvider
                 Route::get('/console', [ApiController::class, 'console']);
                 Route::post('/command', [ApiController::class, 'command']);
                 Route::post('/power', [ApiController::class, 'power']);
-                Route::post('/shell', [ApiController::class, 'shell']);
             });
         });
 
