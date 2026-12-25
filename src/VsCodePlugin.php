@@ -87,11 +87,11 @@ class VsCodePlugin implements HasPluginSettings, Plugin
             Text::make(fn () => WebBuild::installed()
                 ? $t('web_installed') . ' ' . WebBuild::installedVersion()
                 : $t('web_missing')),
-            Toggle::make('web_enabled')->label($t('web_enabled'))->helperText($t('web_enabled_help'))->inline(false),
+            Toggle::make('web_enabled')->label($t('web_enabled'))->helperText($t('web_enabled_help'))->disabled(fn () => !WebBuild::integrityPinned())->inline(false),
             Toggle::make('desktop_enabled')->label($t('desktop_enabled'))->helperText($t('desktop_enabled_help'))->inline(false),
             Toggle::make('open_vsx')->label($t('open_vsx'))->helperText($t('open_vsx_help'))->inline(false),
             TextInput::make('web_endpoint_url_template')->label($t('web_endpoint_url_template'))->helperText($t('web_endpoint_url_template_help'))->placeholder('https://{{uuid}}.extensions.example.net'),
-            Toggle::make('install_web')->label($t('install_web'))->helperText($t('install_web_help'))->inline(false)->dehydrated(),
+            Toggle::make('install_web')->label($t('install_web'))->helperText($t('install_web_help'))->disabled(fn () => !WebBuild::integrityPinned())->inline(false)->dehydrated(),
             TextInput::make('web_token_hours')->label($t('web_hours'))->numeric()->minValue(1)->maxValue(168)->suffix($t('hours'))->required(),
             TextInput::make('desktop_token_days')->label($t('desktop_days'))->numeric()->minValue(1)->maxValue(365)->suffix($t('days'))->required(),
             TextInput::make('max_file_size')->label($t('max_size'))->numeric()->minValue(1048576)->suffix('bytes')->required(),
