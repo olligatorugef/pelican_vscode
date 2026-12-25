@@ -35,9 +35,8 @@ class InstallWebCommand extends Command
         }
 
         $target = WebBuild::root() . '/' . $version;
-        if (!$this->option('force') && File::exists($target . '/out/vs/workbench/workbench.web.main.internal.js')) {
-            File::replace(WebBuild::root() . '/current', $version);
-            $this->info("VS Code for the Web $version is already installed.");
+        if (!$this->option('force') && WebBuild::installed()) {
+            $this->info("VS Code for the Web $version is already installed and verified.");
 
             return self::SUCCESS;
         }
