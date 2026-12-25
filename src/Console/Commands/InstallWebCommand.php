@@ -1,24 +1,35 @@
 <?php
 
-namespace Xolli\VsCode\Console\Commands;
+namespace Xolli\\VsCode\\Console\\Commands;
 
-use Illuminate\Console\Command;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Process;
-use Xolli\VsCode\Support\WebBuild;
+use Illuminate\\Console\\Command;
+use Illuminate\\Support\\Facades\\File;
+use Illuminate\\Support\\Facades\\Http;
+use Illuminate\\Support\\Facades\\Process;
+use Xolli\\VsCode\\Support\\WebBuild;
 
 class InstallWebCommand extends Command
 {
-    protected $signature = 'vscode:install-web {--web-version= : VS Code version to install} {--force : Download again even if installed}';
+    protected $signature = 'vscode:install-web {--force : Download again even if installed}';
 
-    protected $description = 'Download VS Code for the Web (Code - OSS, MIT) so the panel can serve it.';
+    protected $description = 'Install the pinned Code - OSS npm package after verifying its SHA-512 integrity.';
 
     public function handle(): int
     {
-        $version = (string) ($this->option('web-version') ?: config('vscode.web_version'));
-        if (!preg_match('/^[\w.\-]+$/', $version)) {
-            $this->error('Invalid version.');
+        $package = (string) config('vscode.web_package');
+        $version = (string) config('vscode.web_version');
+        $integrity = (string) config('vscode.web_integrity');
+
+        // Package name and version are fixed in the plugin; custom URLs and versions are not accepted.
+        if ($package !== 'code-oss' || $version !== '1.151.1') {
+            $this->error('Installation refused: only code-oss@1.151.1 is supported.');
+
+            return self::FAILURE;
+        }
+
+        // Do not download or extract anything until the reviewed SHA-512 pin is present.
+        if (!preg_match('/^sha512-[A-Za-z0-9+\\/]{86}==$/D', $integrity)) {
+            $this->error('Installation refused: the verified SHA-512 integrity for code-oss@1.151.1 has not been committed to the plugin.');
 
             return self::FAILURE;
         }
@@ -33,23 +44,36 @@ class InstallWebCommand extends Command
 
         set_time_limit(900);
         File::ensureDirectoryExists(WebBuild::root());
-        $archive = WebBuild::root() . "/download-$version.tar.gz";
-        $work = WebBuild::root() . "/extract-$version";
-        $url = sprintf((string) config('vscode.web_download'), $version);
 
-        $this->line("Downloading $url ...");
+        $archive = WebBuild::root() . "/download-$version.tgz";
+        $work = WebBuild::root() . "/extract-$version";
+        $url = 'https://registry.npmjs.org/code-oss/-/code-oss-1.151.1.tgz';
+
+        $this->line("Downloading $package@$version from the npm registry ...");
         $response = Http::timeout(600)->withOptions(['sink' => $archive])->get($url);
-        if (!$response->successful()) {
+        if (!$response->successful() || !File::exists($archive) || File::size($archive) === 0) {
             File::delete($archive);
-            $this->error("Download failed (HTTP {$response->status()}).");
+            $this->error('The npm package download failed.');
+
+            return self::FAILURE;
+        }
+
+        $actualIntegrity = 'sha512-' . base64_encode(hash_file('sha512', $archive, true));
+        if (!hash_equals($integrity, $actualIntegrity)) {
+            File::delete($archive);
+            $this->error('SHA-512 mismatch. The package was not extracted or installed.');
 
             return self::FAILURE;
         }
 
         File::deleteDirectory($work);
         File::ensureDirectoryExists($work);
-        $result = Process::timeout(600)->run(['tar', '-xzf', $archive, '-C', $work]);
+
+        $result = Process::timeout(600)->run([
+            'tar', '--no-same-owner', '--no-same-permissions', '-xzf', $archive, '-C', $work,
+        ]);
         File::delete($archive);
+
         if (!$result->successful()) {
             File::deleteDirectory($work);
             $this->error('Extraction failed: ' . trim($result->errorOutput()));
@@ -57,27 +81,54 @@ class InstallWebCommand extends Command
             return self::FAILURE;
         }
 
-        $source = File::exists("$work/vscode-web") ? "$work/vscode-web" : $work;
+        $source = File::exists("$work/package") ? "$work/package" : $work;
         if (!File::exists("$source/out/vs/workbench/workbench.web.main.internal.js")) {
             File::deleteDirectory($work);
-            $this->error('The archive does not contain VS Code for the Web.');
+            $this->error('The verified package does not contain the expected VS Code Web workbench.');
 
             return self::FAILURE;
         }
 
-        File::deleteDirectory($target);
-        File::moveDirectory($source, $target);
-        File::deleteDirectory($work);
-        File::replace(WebBuild::root() . '/current', $version);
+        $staging = WebBuild::root() . "/install-$version";
+        $backup = WebBuild::root() . "/backup-$version";
+        File::deleteDirectory($staging);
+        File::deleteDirectory($backup);
 
-        // Remove older versions.
+        if (!File::moveDirectory($source, $staging)) {
+            File::deleteDirectory($work);
+            $this->error('Could not stage the verified VS Code Web package.');
+
+            return self::FAILURE;
+        }
+        File::deleteDirectory($work);
+
+        if (File::exists($target) && !File::moveDirectory($target, $backup)) {
+            File::deleteDirectory($staging);
+            $this->error('Could not preserve the previously installed build.');
+
+            return self::FAILURE;
+        }
+
+        if (!File::moveDirectory($staging, $target)) {
+            if (File::exists($backup)) {
+                File::moveDirectory($backup, $target);
+            }
+            File::deleteDirectory($staging);
+            $this->error('Could not activate the verified VS Code Web package.');
+
+            return self::FAILURE;
+        }
+
+        File::replace(WebBuild::root() . '/current', $version);
+        File::deleteDirectory($backup);
+
         foreach (File::directories(WebBuild::root()) as $dir) {
-            if (basename($dir) !== $version) {
+            if (!in_array(basename($dir), [$version, ''], true)) {
                 File::deleteDirectory($dir);
             }
         }
 
-        $this->info("VS Code for the Web $version installed.");
+        $this->info("Verified VS Code for the Web $version installed.");
 
         return self::SUCCESS;
     }
