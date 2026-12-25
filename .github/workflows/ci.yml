@@ -37,3 +37,13 @@ jobs:
           node -e 'const p = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/code-oss-pack.json", "utf8")); const files = p[0].files.map(f => f.path); const target = files.find(f => f.endsWith("out/vs/workbench/workbench.web.main.internal.js")); if (!target) throw new Error("The npm package does not contain the expected VS Code Web workbench."); console.log("Verified workbench path:", target);'
       - name: Validate JSON manifests
         run: node -e 'for (const file of ["plugin.json", "extension/package.json"]) JSON.parse(require("fs").readFileSync(file, "utf8"));'
+      - name: Package plugin for manual testing
+        run: |
+          zip -qr "VS-Code-test.zip" . -x ".git/*" "vendor/*" "node_modules/*"
+      - name: Upload test package
+        uses: actions/upload-artifact@v4
+        with:
+          name: VS-Code-test
+          path: VS-Code-test.zip
+          if-no-files-found: error
+          retention-days: 7
