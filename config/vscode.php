@@ -2,7 +2,7 @@
 
 return [
     // VS Code in the browser (served by the panel, files go through the panel API).
-    'web_enabled' => (bool) env('VSCODE_WEB_ENABLED', true),
+    'web_enabled' => (bool) env('VSCODE_WEB_ENABLED', false),
 
     // "Open in VS Code" on the user's computer (needs the "Pelican Panel" extension).
     'desktop_enabled' => (bool) env('VSCODE_DESKTOP_ENABLED', true),
@@ -12,7 +12,10 @@ return [
     'desktop_token_days' => (int) env('VSCODE_DESKTOP_TOKEN_DAYS', 30),
 
     // VS Code for the Web: only the pinned Code - OSS 1.151.1 package is supported.
+    'web_package' => 'code-oss',
     'web_version' => '1.151.1',
+    // Fail closed until the exact npm registry SHA-512 is verified and committed here.
+    'web_integrity' => null,
 
     // Marketplace extensions require a separately hosted web endpoint.
     // Configure a dedicated HTTPS domain, separate from the panel's registered domain.
