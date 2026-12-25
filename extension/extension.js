@@ -429,65 +429,6 @@ function consolePty(client, name) {
   return pty;
 }
 
-// ---------------------------------------------------------------- shell (SSH agent)
-
-function shellPty(client, name) {
-  const writeEmitter = new vscode.EventEmitter();
-  const closeEmitter = new vscode.EventEmitter();
-  const decoder = new TextDecoder();
-  let ws = null;
-  let size = { columns: 120, rows: 30 };
-  const write = (t) => writeEmitter.fire(t);
-  const send = (msg) => ws && ws.readyState === 1 && ws.send(JSON.stringify(msg));
-
-  return {
-    onDidWrite: writeEmitter.event,
-    onDidClose: closeEmitter.event,
-    open: async (dims) => {
-      if (dims) size = dims;
-      if (typeof WebSocket !== 'function') {
-        write('\x1b[31mThis version of VS Code cannot open WebSockets. Update VS Code, or use the SSH command (Pelican: Copy SSH command).\x1b[0m\r\n');
-        return;
-      }
-      write(`\x1b[36m\u25cf ${name}\x1b[0m: shell inside the server container. Type "exit" to close it.\r\n`);
-      let ticket;
-      try {
-        ticket = await client.request('POST', '/shell');
-      } catch (e) {
-        write(`\x1b[31m${e.message}\x1b[0m\r\n`);
-        return;
-      }
-      const url = `${ticket.url}?ticket=${encodeURIComponent(ticket.ticket)}&cols=${size.columns}&rows=${size.rows}`;
-      ws = new WebSocket(url);
-      ws.binaryType = 'arraybuffer';
-      ws.onmessage = (ev) => {
-        if (typeof ev.data === 'string') {
-          let msg;
-          try {
-            msg = JSON.parse(ev.data);
-          } catch (_) {
-            return write(ev.data);
-          }
-          if (msg.type === 'error') write(`\x1b[31m${msg.message}\x1b[0m\r\n`);
-          if (msg.type === 'exit') write(`\r\n\x1b[90m[shell closed, exit code ${msg.code}]\x1b[0m\r\n`);
-          return;
-        }
-        write(decoder.decode(new Uint8Array(ev.data), { stream: true }));
-      };
-      ws.onerror = () => write(`\r\n\x1b[31mThe shell agent on ${ticket.url.replace(/^wss?:\/\//, '').replace(/\/shell$/, '')} cannot be reached. Is it installed on this node, and is the port open?\x1b[0m\r\n`);
-      ws.onclose = (ev) => {
-        if (ev.code === 1000) setTimeout(() => closeEmitter.fire(), 800);
-      };
-    },
-    close: () => ws && ws.close(),
-    handleInput: (data) => send({ type: 'input', data }),
-    setDimensions: (dims) => {
-      size = dims;
-      send({ type: 'resize', cols: dims.columns, rows: dims.rows });
-    },
-  };
-}
-
 // ---------------------------------------------------------------- helpers
 
 function currentAuthority() {
@@ -579,28 +520,6 @@ function activate(context) {
       openConsole(client, info.name);
     }),
 
-    vscode.commands.registerCommand('pelican.shell', async () => {
-      const client = await currentClient();
-      if (!client) return;
-      const info = await client.getInfo(true);
-      if (!info.ssh) {
-        vscode.window.showWarningMessage('Pelican: the shell is turned off on this panel, or your account lacks the console or SFTP permission.');
-        return;
-      }
-      const terminal = vscode.window.createTerminal({ name: `Shell: ${info.name}`, pty: shellPty(client, info.name), iconPath: new vscode.ThemeIcon('terminal-bash') });
-      terminal.show();
-    }),
-
-    vscode.window.registerTerminalProfileProvider('pelican.shell', {
-      provideTerminalProfile: async () => {
-        const client = await currentClient();
-        if (!client) throw new Error('Open a Pelican server first.');
-        const info = await client.getInfo(true);
-        if (!info.ssh) throw new Error('The shell is turned off, or you lack the console or SFTP permission.');
-        return new vscode.TerminalProfile({ name: `Shell: ${info.name}`, pty: shellPty(client, info.name), iconPath: new vscode.ThemeIcon('terminal-bash') });
-      },
-    }),
-
     vscode.window.registerTerminalProfileProvider('pelican.console', {
       provideTerminalProfile: async () => {
         const client = await currentClient();
@@ -608,19 +527,6 @@ function activate(context) {
         const info = await client.getInfo();
         return new vscode.TerminalProfile({ name: `Console: ${info.name}`, pty: consolePty(client, info.name), iconPath: new vscode.ThemeIcon('server-process') });
       },
-    }),
-
-    vscode.commands.registerCommand('pelican.copySsh', async () => {
-      const client = await currentClient();
-      if (!client) return;
-      const info = await client.getInfo(true);
-      if (!info.ssh) {
-        vscode.window.showWarningMessage('Pelican: SSH is turned off on this panel, or your account lacks the console or SFTP permission.');
-        return;
-      }
-      const command = `ssh ${info.ssh.username}@${info.ssh.host} -p ${info.ssh.port}`;
-      await vscode.env.clipboard.writeText(command);
-      vscode.window.showInformationMessage(`Copied: ${command} (log in with your panel password or an SSH key from your panel account).`);
     }),
 
     vscode.commands.registerCommand('pelican.power', async () => {
