@@ -2,7 +2,7 @@
 
 <h1 align="center">VS Code for Pelican Panel</h1>
 
-<p align="center">Edit your game server files in <b>VS Code</b>, in the browser or on your own computer.<br>Console, power controls and an <b>SSH shell</b> built in. Every subuser permission is respected.</p>
+<p align="center">Edit your game server files in <b>VS Code</b>, in the browser or on your own computer.<br>Console and power controls built in. Every subuser permission is respected.</p>
 
 <p align="center"><a href="https://github.com/olligatorugef/pelican_vscode/blob/main/README.fr.md">Français</a> · <a href="https://github.com/olligatorugef/pelican_vscode/releases">Releases</a> · MIT</p>
 
@@ -48,7 +48,7 @@ The plugin adds its own subuser permissions in **Server → Users**. They come o
 
 Taking a permission away also closes the VS Code windows already open with it. Existing subusers need these permissions before they can open VS Code.
 
-With the [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) plugin installed, AI assistants also get `vscode_links`: the browser, desktop and SSH links the user may use (scope `files:read`).
+With the [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) plugin installed, AI assistants also get `vscode_links`: the browser and desktop links the user may use (scope `files:read`).
 
 ## Install
 
