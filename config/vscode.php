@@ -11,17 +11,13 @@ return [
     'web_token_hours' => (int) env('VSCODE_WEB_TOKEN_HOURS', 12),
     'desktop_token_days' => (int) env('VSCODE_DESKTOP_TOKEN_DAYS', 30),
 
-    // VS Code for the Web build (Code - OSS, MIT) downloaded by `php artisan vscode:install-web`.
-    'web_version' => env('VSCODE_WEB_VERSION', '1.151.1'),
-    'web_download' => env('VSCODE_WEB_DOWNLOAD', 'https://github.com/olligatorugef/pelican_vscode/releases/download/vscode-web-%1$s/vscode-web-%1$s.tar.gz'),
+    // VS Code for the Web: only the pinned Code - OSS 1.151.1 package is supported.
+    'web_version' => '1.151.1',
 
-    // Extension marketplace used by VS Code in the browser. Open VSX is free and open: https://open-vsx.org
-    'open_vsx' => (bool) env('VSCODE_OPEN_VSX', true),
-
-    // Shell inside the server container (SSH and VS Code terminal). Needs the agent on each Wings node:
-    // https://github.com/olligatorugef/pelican_vscode#ssh
-    'ssh_enabled' => (bool) env('VSCODE_SSH_ENABLED', false),
-    'ssh_port' => (int) env('VSCODE_SSH_PORT', 2222),
+    // Marketplace extensions require a separately hosted web endpoint.
+    // Configure a dedicated HTTPS subdomain, e.g. https://{{uuid}}.extensions.example.com.
+    'web_endpoint_url_template' => env('VSCODE_WEB_ENDPOINT_URL_TEMPLATE', ''),
+    'open_vsx' => (bool) env('VSCODE_OPEN_VSX', false),
 
     // Largest file VS Code can open or save, in bytes.
     'max_file_size' => (int) env('VSCODE_MAX_FILE_SIZE', 50 * 1024 * 1024),
