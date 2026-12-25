@@ -2,7 +2,7 @@
 
 <h1 align="center">VS Code pour Pelican Panel</h1>
 
-<p align="center">Modifiez les fichiers de vos serveurs de jeu dans <b>VS Code</b>, dans le navigateur ou sur votre ordinateur.<br>Console, boutons d'alimentation et <b>shell SSH</b> intégrés, permissions des sous-utilisateurs respectées.</p>
+<p align="center">Modifiez les fichiers de vos serveurs de jeu dans <b>VS Code</b>, dans le navigateur ou sur votre ordinateur.<br>Console et commandes d'alimentation intégrées, permissions des sous-utilisateurs respectées.</p>
 
 <p align="center"><a href="https://github.com/olligatorugef/pelican_vscode/blob/main/README.md">English</a> · <a href="https://github.com/olligatorugef/pelican_vscode/releases">Releases</a> · MIT</p>
 
@@ -48,7 +48,7 @@ Le plugin ajoute ses propres permissions de sous-utilisateur dans **Serveur → 
 
 Retirer une permission ferme aussi les fenêtres VS Code déjà ouvertes avec. Les sous-utilisateurs existants doivent recevoir ces permissions pour ouvrir VS Code.
 
-Avec le plugin [Pelican MCP](https://github.com/olligatorugef/pelican_mcp), les assistants IA reçoivent aussi `vscode_links` : les liens navigateur, PC et SSH que l'utilisateur peut utiliser (scope `files:read`).
+Avec le plugin [Pelican MCP](https://github.com/olligatorugef/pelican_mcp), les assistants IA reçoivent aussi `vscode_links` : les liens navigateur et PC que l'utilisateur peut utiliser (scope `files:read`).
 
 ## Installation
 
