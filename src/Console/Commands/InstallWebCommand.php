@@ -1,12 +1,12 @@
 <?php
 
-namespace Xolli\\VsCode\\Console\\Commands;
+namespace Xolli\VsCode\Console\Commands;
 
-use Illuminate\\Console\\Command;
-use Illuminate\\Support\\Facades\\File;
-use Illuminate\\Support\\Facades\\Http;
-use Illuminate\\Support\\Facades\\Process;
-use Xolli\\VsCode\\Support\\WebBuild;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
+use Xolli\VsCode\Support\WebBuild;
 
 class InstallWebCommand extends Command
 {
@@ -28,7 +28,7 @@ class InstallWebCommand extends Command
         }
 
         // Do not download or extract anything until the reviewed SHA-512 pin is present.
-        if (!preg_match('/^sha512-[A-Za-z0-9+\\/]{86}==$/D', $integrity)) {
+        if (!preg_match('/^sha512-[A-Za-z0-9+\/]{86}==$/D', $integrity)) {
             $this->error('Installation refused: the verified SHA-512 integrity for code-oss@1.151.1 has not been committed to the plugin.');
 
             return self::FAILURE;
@@ -58,8 +58,8 @@ class InstallWebCommand extends Command
             return self::FAILURE;
         }
 
-        $actualIntegrity = 'sha512-' . base64_encode(hash_file('sha512', $archive, true));
-        if (!hash_equals($integrity, $actualIntegrity)) {
+        $digest = hash_file('sha512', $archive);
+        if (!is_string($digest) || !hash_equals($integrity, 'sha512-' . base64_encode(hex2bin($digest)))) {
             File::delete($archive);
             $this->error('SHA-512 mismatch. The package was not extracted or installed.');
 
@@ -123,7 +123,7 @@ class InstallWebCommand extends Command
         File::deleteDirectory($backup);
 
         foreach (File::directories(WebBuild::root()) as $dir) {
-            if (!in_array(basename($dir), [$version, ''], true)) {
+            if (basename($dir) !== $version) {
                 File::deleteDirectory($dir);
             }
         }
