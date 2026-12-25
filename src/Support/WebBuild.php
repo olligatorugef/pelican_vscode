@@ -19,7 +19,13 @@ class WebBuild
     {
         $file = self::root() . '/current';
 
-        return File::exists($file) ? trim(File::get($file)) ?: null : null;
+        if (!File::exists($file)) {
+            return null;
+        }
+
+        $version = trim(File::get($file));
+
+        return $version !== '' && $version === (string) config('vscode.web_version') ? $version : null;
     }
 
     public static function path(?string $version = null): ?string
