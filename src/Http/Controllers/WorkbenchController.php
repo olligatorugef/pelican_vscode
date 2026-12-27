@@ -101,6 +101,11 @@ class WorkbenchController extends Controller
             'settingsSyncOptions' => ['enabled' => false],
         ];
 
+        // Without a separate domain, extensions a browser kept from an earlier install must not run either.
+        if ($webEndpointTemplate === null) {
+            $config['configurationDefaults']['extensions.allowed'] = ['*' => false, 'xolli.pelican-remote' => true];
+        }
+
         return response()
             ->view('vscode::workbench', ['base' => $base, 'config' => $config, 'title' => 'VS Code · ' . $server->name])
             ->header('Cache-Control', 'no-store')
@@ -169,16 +174,8 @@ class WorkbenchController extends Controller
     }
 
     /**
-     * Open VSX runs extension code in the browser. Only enable it when its web endpoint
-     * is configured on a distinct HTTPS host, isolated from the authenticated panel origin.
-     */
-    /**
-     * Open VSX executes extension code in the browser. Enable it only on a dedicated,
-     * separate HTTPS domain, not the panel host or one of its subdomains.
-     */
-    /**
-     * Open VSX executes extension code in the browser. Enable it only on a dedicated,
-     * separate HTTPS domain, not the panel host or one of its subdomains.
+     * Marketplace extensions run in this endpoint, never on the panel's origin. It must be a
+     * dedicated HTTPS domain: the panel's own domain and its other subdomains are refused.
      */
     private function isolatedWebEndpointTemplate(Request $request): ?string
     {
@@ -198,9 +195,7 @@ class WorkbenchController extends Controller
         if (
             strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
             || !str_starts_with($host, 'isolated.')
-            || strcasecmp($host, $panelHost) === 0
-            || str_ends_with($host, '.' . $panelHost)
-            || str_ends_with($panelHost, '.' . $host)
+            || $this->site($host) === $this->site($panelHost)
             || isset($parts['user'])
             || isset($parts['pass'])
             || isset($parts['port'])
@@ -212,6 +207,12 @@ class WorkbenchController extends Controller
         }
 
         return $template;
+    }
+
+    /** The last two labels of a host. May refuse two sites under a suffix like co.uk, never the opposite. */
+    private function site(string $host): string
+    {
+        return implode('.', array_slice(explode('.', rtrim($host, '.')), -2));
     }
 
     private function resolve(Request $request, string $identifier): Server

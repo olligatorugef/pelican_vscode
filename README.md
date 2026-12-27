@@ -72,6 +72,29 @@ With the [Pelican MCP](https://github.com/olligatorugef/pelican_mcp) plugin inst
 | Computer access lifetime | 30 days | `VSCODE_DESKTOP_TOKEN_DAYS` |
 | Largest file VS Code can open | 50 MB | `VSCODE_MAX_FILE_SIZE` |
 
+### Turning on the extension marketplace
+
+Marketplace extensions run code in the browser, so they never run on the panel's own domain. Open VSX stays off until a **separate domain** is set: not the panel's domain, and not another of its subdomains. Without it, extensions a browser kept from an earlier install are disabled too. Point a wildcard DNS record of that domain to the panel and serve only the VS Code files there:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name *.extensions.example.net;
+    ssl_certificate     /etc/letsencrypt/live/extensions.example.net/fullchain.pem; # wildcard
+    ssl_certificate_key /etc/letsencrypt/live/extensions.example.net/privkey.pem;
+
+    root /var/www/pelican/storage/app/vscode-web/1.151.1;
+    include mime.types;
+    location /out/ {
+        add_header Access-Control-Allow-Origin *;
+        add_header X-Content-Type-Options nosniff;
+    }
+    location / { return 404; }
+}
+```
+
+Then set `https://{{uuid}}.extensions.example.net` in the plugin settings and turn on Open VSX.
+
 ## How it works
 
 ```

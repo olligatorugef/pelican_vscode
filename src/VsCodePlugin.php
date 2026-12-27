@@ -103,7 +103,7 @@ class VsCodePlugin implements HasPluginSettings, Plugin
         $bool = fn ($v) => $v ? 'true' : 'false';
 
         $this->writeToEnvironment([
-            'VSCODE_WEB_ENABLED' => $bool($data['web_enabled'] ?? true),
+            'VSCODE_WEB_ENABLED' => $bool($data['web_enabled'] ?? false),
             'VSCODE_DESKTOP_ENABLED' => $bool($data['desktop_enabled'] ?? true),
             'VSCODE_OPEN_VSX' => $bool($data['open_vsx'] ?? false),
             'VSCODE_WEB_ENDPOINT_URL_TEMPLATE' => trim((string) ($data['web_endpoint_url_template'] ?? '')),

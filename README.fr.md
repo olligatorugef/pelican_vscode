@@ -72,6 +72,29 @@ Avec le plugin [Pelican MCP](https://github.com/olligatorugef/pelican_mcp), les 
 | Durée d'un accès ordinateur | 30 jours | `VSCODE_DESKTOP_TOKEN_DAYS` |
 | Plus gros fichier ouvrable | 50 Mo | `VSCODE_MAX_FILE_SIZE` |
 
+### Activer le magasin d'extensions
+
+Les extensions du magasin exécutent du code dans le navigateur : elles ne tournent donc jamais sur le domaine du panel. Open VSX reste désactivé tant qu'un **domaine séparé** n'est pas configuré : ni le domaine du panel, ni un autre de ses sous-domaines. Sans lui, les extensions gardées par un navigateur depuis une ancienne installation sont désactivées aussi. Faites pointer un DNS wildcard de ce domaine vers le panel et n'y servez que les fichiers de VS Code :
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name *.extensions.example.net;
+    ssl_certificate     /etc/letsencrypt/live/extensions.example.net/fullchain.pem; # wildcard
+    ssl_certificate_key /etc/letsencrypt/live/extensions.example.net/privkey.pem;
+
+    root /var/www/pelican/storage/app/vscode-web/1.151.1;
+    include mime.types;
+    location /out/ {
+        add_header Access-Control-Allow-Origin *;
+        add_header X-Content-Type-Options nosniff;
+    }
+    location / { return 404; }
+}
+```
+
+Mettez ensuite `https://{{uuid}}.extensions.example.net` dans les réglages du plugin et activez Open VSX.
+
 ## Fonctionnement
 
 ```
